@@ -1,0 +1,41 @@
+# Hørbar — Decisions Log
+
+Lightweight record of concrete decisions made during implementation, beyond the big
+architectural choices already listed in `CONCEPT.md` §2. Newest last.
+
+Format per entry: **Date · Decision · Why**
+
+---
+
+## 2026-12-11
+
+### D1 — Public demo server for API verification and CI
+Use `https://audiobooks.dev` (login `demo`/`demo`, ABS 2.38.0) as the default target for
+`api-probe` and CI. Private server credentials stay in `TestConfig.local.json` (gitignored).
+*Why:* no secrets in the repo or CI logs; reproducible API verification for everyone.
+
+### D2 — Direct play via POST body, not query string
+`POST /api/items/:id/play` with JSON body `{ "forceDirectPlay": true, "mediaPlayer": "hoerbar" }`.
+`?forceDirectPlay=1` as a query parameter returns 404 on ABS 2.38.0.
+*Why:* direct play gives per-file tracks with cumulative `startOffset` — required for the
+multi-file timeline. HLS is the server default but cannot be silence-trimmed.
+
+### D3 — No `expanded=1` on `GET /api/items/:id`
+On ABS 2.38.0, `?expanded=1` returns 404. Plain `GET /api/items/:id` returns the full item.
+*Why:* verified against the demo server; avoids a dead parameter.
+
+### D4 — DTOs decode leniently
+Custom `Codable` implementations that accept flexible types (e.g. chapter `id` as Int or
+String) and skip unknown fields. ABS responses contain many fields we don't need.
+*Why:* forward-compatible with server version differences; avoids decode failures on
+fields like `permissions` (nested object, not `[String: Bool]`).
+
+### D5 — CI on `macos-26` runner with three steps
+`swift test` → `swift run api-probe` (live, demo server) → `xcodebuild`.
+*Why:* catches package regressions, live API drift, and app build breakage in one run.
+
+### D6 — Folder-synchronized Xcode groups, hand-maintained `project.pbxproj`
+Files are added by creating them in `Hoerbar/`; the `pbxproj` is committed and edited only
+when Xcode is unavailable. Package product dependency lives in the Frameworks build phase
+only — not as a child of the Products group (causes `unrecognized selector` in xcodebuild).
+*Why:* AGENTS.md rule; the Products-group pitfall was verified via CI failure logs.

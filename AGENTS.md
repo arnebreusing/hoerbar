@@ -10,6 +10,7 @@ for self-hosted [Audiobookshelf](https://www.audiobookshelf.org) servers: audiob
 - Product & architecture: `docs/CONCEPT.md`
 - Step-by-step plan with status: `docs/ROADMAP.md`
 - Verified API notes (you maintain this): `docs/API_NOTES.md`
+- Implementation decisions log: `docs/DECISIONS.md`
 
 ## Session workflow (important — saves tokens and keeps context small)
 1. Read `docs/ROADMAP.md` → section "Current status". Work only on the next open step(s).
@@ -45,7 +46,8 @@ for self-hosted [Audiobookshelf](https://www.audiobookshelf.org) servers: audiob
 - Tokens are stored in the Keychain only, never in UserDefaults or files.
 - The Audiobookshelf API docs (api.audiobookshelf.org) are incomplete. When unsure, check the
   server source (github.com/advplyr/audiobookshelf) and record verified behaviour in
-  `docs/API_NOTES.md`. Do not guess endpoints.
+  `docs/API_NOTES.md`. Do not guess endpoints. Record implementation decisions in
+  `docs/DECISIONS.md`.
 - Open-source clients (e.g. the official app, ShelfPlayer) may be read for understanding;
   do not copy code unless the license is compatible and attribution is added.
 

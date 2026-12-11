@@ -21,7 +21,8 @@ audiobooks and podcasts on your self-hosted server with a real Mac app.
 - An Audiobookshelf server
 
 ## Development
-See [`docs/CONCEPT.md`](docs/CONCEPT.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+See [`docs/CONCEPT.md`](docs/CONCEPT.md), [`docs/ROADMAP.md`](docs/ROADMAP.md),
+[`docs/API_NOTES.md`](docs/API_NOTES.md) and [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## License
 [MIT](LICENSE). Hørbar is an independent project and not affiliated with Audiobookshelf.
