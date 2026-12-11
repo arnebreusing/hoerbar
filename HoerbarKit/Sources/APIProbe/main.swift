@@ -123,15 +123,19 @@ struct APIProbe {
                 await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)/play", method: "POST")
             }
 
-            print("\n== POST /api/items/\(itemId)/play?forceDirectPlay=1 (direct play) ==")
-            await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)/play?forceDirectPlay=1", method: "POST")
+            print("\n== POST /api/items/\(itemId)/play (direct play, JSON body) ==")
+            await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)/play", method: "POST", body: ["forceDirectPlay": true, "mediaPlayer": "hoerbar"])
         }
     }
 
-    static func rawProbe(serverURL: URL, token: String?, path: String, method: String = "GET") async {
+    static func rawProbe(serverURL: URL, token: String?, path: String, method: String = "GET", body: [String: Any]? = nil) async {
         var req = URLRequest(url: serverURL.appendingPathComponent(path))
         req.httpMethod = method
         if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        if let body {
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        }
         do {
             let (data, response) = try await URLSession.shared.data(for: req)
             if let http = response as? HTTPURLResponse { print("  raw HTTP \(http.statusCode)") }
