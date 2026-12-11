@@ -106,7 +106,7 @@ struct APIProbe {
                 print("  chapters: \(m?.chapters?.count ?? 0), audioTracks: \(m?.audioTracks?.count ?? 0)")
             } catch {
                 print("FAILED (typed): \(error)")
-                await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)?expanded=1")
+                await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)")
             }
 
             print("\n== POST /api/items/\(itemId)/play ==")
@@ -136,10 +136,10 @@ struct APIProbe {
                let pretty = try? JSONSerialization.data(withJSONObject: json, options: .prettyPrinted),
                let str = String(data: pretty, encoding: .utf8) {
                 let lines = str.split(separator: "\n")
-                for line in lines.prefix(60) {
+                for line in lines.prefix(200) {
                     print("  | \(line)")
                 }
-                if lines.count > 60 { print("  | ... (\(lines.count - 60) more lines)") }
+                if lines.count > 200 { print("  | ... (\(lines.count - 200) more lines)") }
             } else {
                 print("  raw: \(String(data: data, encoding: .utf8)?.prefix(500) ?? "<binary>")")
             }
