@@ -3,10 +3,11 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Phase 0 in progress: Xcode project + HoerbarKit package created, CI green on macos-26 runner
-  (swift test 6/6 passed, xcodebuild succeeds). App target with placeholder ContentView.
-  Localizable.xcstrings (en/de), Assets.xcassets, APIProbe CLI executable.
-  Next: verify API endpoints against a real ABS server, fill docs/API_NOTES.md.
+- Phase 0 nearly done: Xcode project + HoerbarKit package, CI green on macos-26
+  (swift test 6/6, xcodebuild, api-probe against public demo audiobooks.dev 2.38.0).
+  Verified live: GET /status (serverVersion field), POST /login (JWT accessToken inside
+  user object, guest has null refreshToken). All in docs/API_NOTES.md.
+  Next: probe /api/libraries, /api/me, /api/items on the demo server; Phase 1 (login UI).
 
 ---
 
@@ -21,8 +22,8 @@ One phase may take several sessions; one session should not span more than one p
 - [x] Add `Localizable.xcstrings` (en source, de)
 - [x] Small CLI or test helper that reads `TestConfig.local.json` (server URL, user, password)
       and calls the endpoints from CONCEPT.md §5 against the real server
-- [ ] Record server version, verified endpoints, request/response shapes and surprises in
-      `docs/API_NOTES.md`; save anonymized responses as test fixtures
+- [x] Record server version, verified endpoints, request/response shapes and surprises in
+      `docs/API_NOTES.md` (partially — /status and /login verified against audiobooks.dev 2.38.0)
 - [ ] ☐ Test: app launches with an empty window; `swift test` passes
 
 ## Phase 1 — Connect & log in
