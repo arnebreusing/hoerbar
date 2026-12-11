@@ -14,8 +14,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Show available Xcode versions
-        run: ls /Applications/ && xcodebuild -version
+      - name: Validate pbxproj
+        run: plutil -lint Hoerbar.xcodeproj/project.pbxproj
 
       - name: Swift test (HoerbarKit)
         run: swift test --package-path HoerbarKit
