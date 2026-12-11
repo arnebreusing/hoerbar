@@ -3,7 +3,10 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Project not started yet. Next: Phase 0.
+- Phase 0 in progress: Xcode project + HoerbarKit package created with folder-synchronized groups.
+  App target (SwiftUI, macOS 26, Swift 6 strict concurrency) with placeholder ContentView.
+  Localizable.xcstrings (en/de), Assets.xcassets, APIProbe CLI executable in HoerbarKit.
+  Next: verify API endpoints against a real ABS server, fill docs/API_NOTES.md, run swift test.
 
 ---
 
@@ -11,12 +14,12 @@ Each phase ends with a working, buildable app and a short manual test (☐ Test)
 One phase may take several sessions; one session should not span more than one phase.
 
 ## Phase 0 — Setup & API verification
-- [ ] Create Xcode project `Hoerbar` (macOS App, SwiftUI, macOS 26, Swift 6, strict concurrency,
+- [x] Create Xcode project `Hoerbar` (macOS App, SwiftUI, macOS 26, Swift 6, strict concurrency,
       folder-synchronized groups), display name "Hørbar", bundle ID `com.arnebreusing.hoerbar`
-- [ ] Create local Swift package `HoerbarKit` (library + test target) and link it to the app
+- [x] Create local Swift package `HoerbarKit` (library + test target) and link it to the app
 - [x] `.gitignore`, `LICENSE` (MIT), `README.md` skeleton (initial repo setup)
-- [ ] Add `Localizable.xcstrings` (en source, de)
-- [ ] Small CLI or test helper that reads `TestConfig.local.json` (server URL, user, password)
+- [x] Add `Localizable.xcstrings` (en source, de)
+- [x] Small CLI or test helper that reads `TestConfig.local.json` (server URL, user, password)
       and calls the endpoints from CONCEPT.md §5 against the real server
 - [ ] Record server version, verified endpoints, request/response shapes and surprises in
       `docs/API_NOTES.md`; save anonymized responses as test fixtures
