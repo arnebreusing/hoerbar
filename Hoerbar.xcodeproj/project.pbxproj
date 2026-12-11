@@ -6,81 +6,99 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		BB0000000000000000000001 /* HoerbarKit in Frameworks */ = {
+			isa = PBXBuildFile;
+			productRef = BB0000000000000000000002 /* HoerbarKit */;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		BB0000000000000000000010 /* Hoerbar.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Hoerbar.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AA0000000000000000000001 /* Hoerbar */ = {
+		BB0000000000000000000020 /* Hoerbar */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			exceptions = (
-				AA0000000000000000000010,
-			);
 			path = Hoerbar;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
-/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		AA0000000000000000000010 = {
-			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
-			membershipExceptions = (
-				Assets.xcassets,
+/* Begin PBXFrameworksBuildPhase section */
+		BB0000000000000000000030 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB0000000000000000000001 /* HoerbarKit in Frameworks */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BB0000000000000000000040 = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000000020 /* Hoerbar */,
+				BB0000000000000000000041 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		BB0000000000000000000041 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000000000000000000010 /* Hoerbar.app */,
+				BB0000000000000000000002 /* HoerbarKit */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AA0000000000000000000020 /* Hoerbar */ = {
+		BB0000000000000000000050 /* Hoerbar */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AA0000000000000000000030;
+			buildConfigurationList = BB0000000000000000000051;
 			buildPhases = (
-				AA0000000000000000000040 /* Sources */,
-				AA0000000000000000000041 /* Frameworks */,
-				AA0000000000000000000042 /* Resources */,
+				BB0000000000000000000060 /* Sources */,
+				BB0000000000000000000030 /* Frameworks */,
+				BB0000000000000000000061 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				AA0000000000000000000050,
 			);
 			fileSystemSynchronizedGroups = (
-				AA0000000000000000000001 /* Hoerbar */,
+				BB0000000000000000000020 /* Hoerbar */,
 			);
 			name = Hoerbar;
 			productName = Hoerbar;
-			productReference = AA0000000000000000000060 /* Hoerbar.app */;
+			productReference = BB0000000000000000000010 /* Hoerbar.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
 
-/* Begin PBXContainerItemProxy section */
-		AA0000000000000000000051 = {
-			isa = PBXContainerItemProxy;
-			containerPortal = AA0000000000000000000080 /* Project object */;
-			proxyType = 2;
-			remoteGlobalIDString = HoerbarKit;
-			remoteInfo = HoerbarKit;
-		};
-/* End PBXContainerItemProxy section */
-
-/* Begin PBXTargetDependency section */
-		AA0000000000000000000050 = {
-			isa = PBXTargetDependency;
-			targetProxy = AA0000000000000000000051;
-		};
-/* End PBXTargetDependency section */
-
 /* Begin PBXProject section */
-		AA0000000000000000000080 /* Project object */ = {
+		BB0000000000000000000070 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2600;
 				LastUpgradeCheck = 2600;
 				TargetAttributes = {
-					AA0000000000000000000020 = {
+					BB0000000000000000000050 = {
 						CreatedOnToolsVersion = 26.0;
 					};
 				};
 			};
-			buildConfigurationList = AA0000000000000000000090;
+			buildConfigurationList = BB0000000000000000000071;
 			compatibilityVersion = "Xcode 16.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -89,86 +107,41 @@
 				de,
 				Base,
 			);
-			mainGroup = AA0000000000000000000100;
+			mainGroup = BB0000000000000000000040;
 			packageReferences = (
-				AA0000000000000000000101,
+				BB0000000000000000000080,
 			);
-			productRefGroup = AA0000000000000000000110;
+			productRefGroup = BB0000000000000000000041 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AA0000000000000000000020 /* Hoerbar */,
+				BB0000000000000000000050 /* Hoerbar */,
 			);
 		};
 /* End PBXProject section */
 
-/* Begin PBXGroup section */
-		AA0000000000000000000100 = {
-			isa = PBXGroup;
-			children = (
-				AA0000000000000000000001 /* Hoerbar */,
-				AA0000000000000000000110 /* Products */,
-			);
-			sourceTree = "<group>";
-		};
-		AA0000000000000000000110 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-				AA0000000000000000000060 /* Hoerbar.app */,
-				AA0000000000000000000111 /* HoerbarKit */,
-			);
-			name = Products;
-			sourceTree = "<group>";
-		};
-/* End PBXGroup section */
-
-/* Begin PBXBuildPhase section */
-		AA0000000000000000000040 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		AA0000000000000000000041 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		AA0000000000000000000042 /* Resources */ = {
+/* Begin PBXResourcesBuildPhase section */
+		BB0000000000000000000061 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-/* End PBXBuildPhase section */
+/* End PBXResourcesBuildPhase section */
 
-/* Begin PBXFileReference section */
-		AA0000000000000000000060 /* Hoerbar.app */ = {
-			isa = PBXFileReference;
-			explicitFileType = wrapper.application;
-			includeInIndex = 0;
-			path = Hoerbar.app;
-			sourceTree = BUILT_PRODUCTS_DIR;
+/* Begin PBXSourcesBuildPhase section */
+		BB0000000000000000000060 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
 		};
-		AA0000000000000000000111 /* HoerbarKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			productName = HoerbarKit;
-		};
-/* End PBXFileReference section */
-
-/* Begin XCLocalSwiftPackageReference section */
-		AA0000000000000000000101 = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = HoerbarKit;
-		};
-/* End XCLocalSwiftPackageReference section */
+/* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		AA0000000000000000000120 /* Debug */ = {
+		BB0000000000000000000090 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -227,7 +200,7 @@
 			};
 			name = Debug;
 		};
-		AA0000000000000000000121 /* Release */ = {
+		BB0000000000000000000091 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -277,7 +250,7 @@
 			};
 			name = Release;
 		};
-		AA0000000000000000000130 /* Debug */ = {
+		BB00000000000000000000A0 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -306,7 +279,7 @@
 			};
 			name = Debug;
 		};
-		AA0000000000000000000131 /* Release */ = {
+		BB00000000000000000000A1 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -338,25 +311,39 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AA0000000000000000000030 = {
+		BB0000000000000000000051 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				AA0000000000000000000130 /* Debug */,
-				AA0000000000000000000131 /* Release */,
+				BB00000000000000000000A0 /* Debug */,
+				BB00000000000000000000A1 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AA0000000000000000000090 = {
+		BB0000000000000000000071 = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				AA0000000000000000000120 /* Debug */,
-				AA0000000000000000000121 /* Release */,
+				BB0000000000000000000090 /* Debug */,
+				BB0000000000000000000091 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BB0000000000000000000080 = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = HoerbarKit;
 		};
-		rootObject = AA0000000000000000000080 /* Project object */;
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		BB0000000000000000000002 /* HoerbarKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HoerbarKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+		};
+		rootObject = BB0000000000000000000070 /* Project object */;
 	}
