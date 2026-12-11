@@ -39,21 +39,43 @@ struct APIProbe {
             exit(1)
         }
 
-        let client = ABSClientImpl(serverURL: serverURL)
+        let session = URLSession.shared
 
-        print("\n== GET /status ==")
+        // GET /status — print raw JSON
+        print("\n== GET /status (raw) ==")
         do {
-            let status = try await client.getServerStatus()
-            print("version: \(status.version), isInit: \(status.isInit), mediaType: \(status.mediaType ?? "n/a")")
+            let url = serverURL.appendingPathComponent("status")
+            let (data, response) = try await session.data(from: url)
+            if let http = response as? HTTPURLResponse { print("HTTP \(http.statusCode)") }
+            if let json = try? JSONSerialization.jsonObject(with: data),
+               let pretty = try? JSONSerialization.data(withJSONObject: json, options: .prettyPrinted),
+               let str = String(data: pretty, encoding: .utf8) {
+                print(str)
+            } else {
+                print(String(data: data, encoding: .utf8) ?? "<binary>")
+            }
         } catch {
             print("FAILED: \(error)")
         }
 
-        print("\n== POST /login ==")
+        // POST /login — print raw JSON
+        print("\n== POST /login (raw) ==")
         do {
-            let login = try await client.login(username: config.username, password: config.password)
-            print("user: \(login.user.username), type: \(login.user.type)")
-            print("has accessToken: \(login.accessToken != nil), has refreshToken: \(login.refreshToken != nil)")
+            let url = serverURL.appendingPathComponent("login")
+            var request = URLRequest(url: url)
+            request.httpMethod = "POST"
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.httpBody = try JSONSerialization.data(withJSONObject: ["username": config.username, "password": config.password])
+            let (data, response) = try await session.data(for: request)
+            if let http = response as? HTTPURLResponse { print("HTTP \(http.statusCode)") }
+            if let json = try? JSONSerialization.jsonObject(with: data),
+               let pretty = try? JSONSerialization.data(withJSONObject: json, options: .prettyPrinted),
+               let str = String(data: pretty, encoding: .utf8) {
+                // Truncate tokens for safe logging
+                print(str.replacingOccurrences(of: #"(eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)"#, with: "<JWT>", options: .regularExpression))
+            } else {
+                print(String(data: data, encoding: .utf8) ?? "<binary>")
+            }
         } catch {
             print("FAILED: \(error)")
         }
