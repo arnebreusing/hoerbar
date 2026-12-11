@@ -3,10 +3,10 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Phase 0 in progress: Xcode project + HoerbarKit package created with folder-synchronized groups.
-  App target (SwiftUI, macOS 26, Swift 6 strict concurrency) with placeholder ContentView.
-  Localizable.xcstrings (en/de), Assets.xcassets, APIProbe CLI executable in HoerbarKit.
-  Next: verify API endpoints against a real ABS server, fill docs/API_NOTES.md, run swift test.
+- Phase 0 in progress: Xcode project + HoerbarKit package created, CI green on macos-26 runner
+  (swift test 6/6 passed, xcodebuild succeeds). App target with placeholder ContentView.
+  Localizable.xcstrings (en/de), Assets.xcassets, APIProbe CLI executable.
+  Next: verify API endpoints against a real ABS server, fill docs/API_NOTES.md.
 
 ---
 
