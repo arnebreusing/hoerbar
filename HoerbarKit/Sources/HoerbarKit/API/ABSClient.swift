@@ -49,8 +49,8 @@ public actor ABSClientImpl: ABSClient {
         }
         do {
             let loginResponse = try JSONDecoder().decode(LoginResponse.self, from: data)
-            self.accessToken = loginResponse.accessToken
-            self.refreshToken = loginResponse.refreshToken
+            self.accessToken = loginResponse.user.accessToken
+            self.refreshToken = loginResponse.user.refreshToken
             return loginResponse
         } catch {
             throw ABSError.decodingError(underlying: error.localizedDescription)

@@ -39,43 +39,21 @@ struct APIProbe {
             exit(1)
         }
 
-        let session = URLSession.shared
+        let client = ABSClientImpl(serverURL: serverURL)
 
-        // GET /status — print raw JSON
-        print("\n== GET /status (raw) ==")
+        print("\n== GET /status (typed) ==")
         do {
-            let url = serverURL.appendingPathComponent("status")
-            let (data, response) = try await session.data(from: url)
-            if let http = response as? HTTPURLResponse { print("HTTP \(http.statusCode)") }
-            if let json = try? JSONSerialization.jsonObject(with: data),
-               let pretty = try? JSONSerialization.data(withJSONObject: json, options: .prettyPrinted),
-               let str = String(data: pretty, encoding: .utf8) {
-                print(str)
-            } else {
-                print(String(data: data, encoding: .utf8) ?? "<binary>")
-            }
+            let status = try await client.getServerStatus()
+            print("serverVersion: \(status.serverVersion), isInit: \(status.isInit), authMethods: \(status.authMethods)")
         } catch {
             print("FAILED: \(error)")
         }
 
-        // POST /login — print raw JSON
-        print("\n== POST /login (raw) ==")
+        print("\n== POST /login (typed) ==")
         do {
-            let url = serverURL.appendingPathComponent("login")
-            var request = URLRequest(url: url)
-            request.httpMethod = "POST"
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            request.httpBody = try JSONSerialization.data(withJSONObject: ["username": config.username, "password": config.password])
-            let (data, response) = try await session.data(for: request)
-            if let http = response as? HTTPURLResponse { print("HTTP \(http.statusCode)") }
-            if let json = try? JSONSerialization.jsonObject(with: data),
-               let pretty = try? JSONSerialization.data(withJSONObject: json, options: .prettyPrinted),
-               let str = String(data: pretty, encoding: .utf8) {
-                // Truncate tokens for safe logging
-                print(str.replacingOccurrences(of: #"(eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)"#, with: "<JWT>", options: .regularExpression))
-            } else {
-                print(String(data: data, encoding: .utf8) ?? "<binary>")
-            }
+            let login = try await client.login(username: config.username, password: config.password)
+            print("user: \(login.user.username), type: \(login.user.type)")
+            print("has accessToken: \(login.user.accessToken != nil), has refreshToken: \(login.user.refreshToken != nil)")
         } catch {
             print("FAILED: \(error)")
         }
