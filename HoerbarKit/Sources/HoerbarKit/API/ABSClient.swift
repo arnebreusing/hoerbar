@@ -13,6 +13,9 @@ public actor ABSClientImpl: ABSClient {
         self.session = session
     }
 
+    /// Current access token, for raw/debug requests outside the typed API.
+    public var accessTokenSnapshot: String? { accessToken }
+
     // MARK: - Private helpers
 
     private func request(

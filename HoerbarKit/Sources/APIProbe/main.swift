@@ -104,7 +104,10 @@ struct APIProbe {
                 print("  author: \(m?.metadata?.authorName ?? "?")")
                 print("  duration: \(m?.duration.map { String(format: "%.1f", $0) } ?? "?")")
                 print("  chapters: \(m?.chapters?.count ?? 0), audioTracks: \(m?.audioTracks?.count ?? 0)")
-            } catch { print("FAILED: \(error)") }
+            } catch {
+                print("FAILED (typed): \(error)")
+                await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)?expanded=1")
+            }
 
             print("\n== POST /api/items/\(itemId)/play ==")
             do {
@@ -115,7 +118,33 @@ struct APIProbe {
                 for track in session.audioTracks.prefix(3) {
                     print("    track \(track.index): \(track.contentUrl) (\(String(format: "%.1f", track.duration))s)")
                 }
-            } catch { print("FAILED: \(error)") }
+            } catch {
+                print("FAILED (typed): \(error)")
+                await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)/play", method: "POST")
+            }
+        }
+    }
+
+    static func rawProbe(serverURL: URL, token: String?, path: String, method: String = "GET") async {
+        var req = URLRequest(url: serverURL.appendingPathComponent(path))
+        req.httpMethod = method
+        if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
+        do {
+            let (data, response) = try await URLSession.shared.data(for: req)
+            if let http = response as? HTTPURLResponse { print("  raw HTTP \(http.statusCode)") }
+            if let json = try? JSONSerialization.jsonObject(with: data),
+               let pretty = try? JSONSerialization.data(withJSONObject: json, options: .prettyPrinted),
+               let str = String(data: pretty, encoding: .utf8) {
+                let lines = str.split(separator: "\n")
+                for line in lines.prefix(60) {
+                    print("  | \(line)")
+                }
+                if lines.count > 60 { print("  | ... (\(lines.count - 60) more lines)") }
+            } else {
+                print("  raw: \(String(data: data, encoding: .utf8)?.prefix(500) ?? "<binary>")")
+            }
+        } catch {
+            print("  raw FAILED: \(error)")
         }
     }
 }
