@@ -14,13 +14,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_26.app/Contents/Developer
+      - name: Show available Xcode versions
+        run: ls /Applications/ && xcodebuild -version
 
       - name: Swift test (HoerbarKit)
         run: swift test --package-path HoerbarKit
 
       - name: Build app
         run: |
-          xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build 2>&1 | grep -E "error:|warning:" | head -40
-          xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build > /dev/null 2>&1
+          xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build 2>&1 | tee /tmp/build.log | grep -E "error:|warning:" | head -40
+          test ${PIPESTATUS[0]} -eq 0
