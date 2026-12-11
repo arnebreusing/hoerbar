@@ -19,45 +19,71 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
 
 ### `GET /status`
 - No auth required. HTTP 200.
-- Response shape (verified 2.38.0):
+- Response:
   ```json
-  {
-    "app": "audiobookshelf",
-    "isInit": true,
-    "language": "en-us",
-    "serverVersion": "2.38.0",
-    "authMethods": ["local"],
-    "authFormData": { "authLoginCustomMessage": "..." }
-  }
+  { "app": "audiobookshelf", "isInit": true, "language": "en-us",
+    "serverVersion": "2.38.0", "authMethods": ["local"], "authFormData": {...} }
   ```
 - Note: version field is `serverVersion`, NOT `version`.
 
 ### `POST /login`
-- Body: `{ "username": "...", "password": "..." }`, HTTP 200 on success.
-- Response (verified 2.38.0): top-level object with `user`, `serverSettings`,
-  `userDefaultLibraryId`, `Source`, `ereaderDevices`.
-  **Tokens are inside the `user` object**, not at the top level:
+- Body: `{ "username": "...", "password": "..." }`, Content-Type: application/json.
+- Response: top-level object with `user`, `serverSettings`, `userDefaultLibraryId`, `Source`, `ereaderDevices`.
+  **Tokens are inside the `user` object**:
   ```json
-  {
-    "user": {
-      "id": "b02c37e8-...",
-      "username": "demo-66f09405-...",
-      "type": "guest",
-      "accessToken": "<JWT>",
-      "refreshToken": null,
-      "permissions": { ... }
-    },
-    "serverSettings": { "version": "2.38.0", ... }
-  }
+  { "user": { "id": "...", "username": "demo-...", "type": "guest",
+              "accessToken": "<JWT>", "refreshToken": null, "permissions": {...} } }
   ```
-- Demo user is type `guest` with `refreshToken: null` — guest accounts may not get a
-  refresh token. Root/normal users on ABS ≥ 2.26 should get both access + refresh JWT.
+- Demo user is type `guest` with `refreshToken: null` — guest accounts don't get a refresh token.
+  Root/normal users on ABS ≥ 2.26 should get both access + refresh JWT.
+- Auth for subsequent API calls: `Authorization: Bearer <accessToken>`.
 
 ## Libraries & items
-_tbd_
+
+### `GET /api/me`
+- Bearer auth. Returns the full user object (same shape as login user).
+
+### `GET /api/libraries`
+- Bearer auth. Response: `{ "libraries": [{ "id": "...", "name": "Audiobooks", "mediaType": "book" }, ...] }`
+- Demo has 4 libraries: Audiobooks (book), Podcasts (podcast), Books (book), Audio Test only (book).
+
+### `GET /api/libraries/:id/personalized`
+- Bearer auth. Returns array of shelves: `{ "id": "...", "label": "Continue Listening",
+  "type": "book", "entities": [...] }`
+- Shelf types seen: `book`, `series`, `authors`. Entity types differ (series/authors have
+  `name` not `media.metadata.title`).
+
+### `GET /api/libraries/:id/items?limit=N`
+- Bearer auth. Paged: `{ "results": [...], "total": 13, "limit": 5, "page": 0 }`
+- Each result: `{ "id": "...", "mediaType": "book", "media": { "metadata": { "title": "...",
+  "authorName": "...", ... } } }`
+
+### `GET /api/items/:id`
+- Bearer auth. HTTP 200. Returns the item directly (NOT wrapped).
+- `?expanded=1` returns 404 on 2.38.0 — do NOT use it.
+- Item shape: `{ "id": "...", "media": { "id": "...", "metadata": {...}, "coverPath": "...",
+  "audioFiles": [...], "chapters": [...], "duration": 2770.0, "numTracks": 26 } }`
+- Note: media uses `audioFiles` (not `audioTracks`) for the item endpoint.
 
 ## Playback sessions
-_tbd_
+
+### `POST /api/items/:id/play`
+- Bearer auth. Without body → **HLS by default**: 1 audioTrack with
+  `mimeType: "application/vnd.apple.mpegurl"`, `contentUrl: "/hls/<sessionId>/output.m3u8"`.
+- **Direct play** via JSON body: `{ "forceDirectPlay": true, "mediaPlayer": "hoerbar" }` →
+  HTTP 200 with one audioTrack per file:
+  ```json
+  { "audioTracks": [{ "index": 1, "startOffset": 0, "duration": 668.7,
+                      "contentUrl": "/api/items/<itemId>/file/<ino>", "mimeType": "audio/mpeg" },
+                    { "index": 2, "startOffset": 668.7, "duration": 46.55, ... }] }
+  ```
+- `forceDirectPlay` is a **POST body parameter** (Boolean), NOT a query param
+  (`?forceDirectPlay=1` → 404).
+- Session top-level keys (after embedded `libraryItem`): `id`, `userId`, `libraryItemId`,
+  `libraryId`, `mediaType`, `duration`, `currentTime`, `playMethod`, `audioTracks`,
+  `chapters`, `startedAt`, `updatedAt`, `timeListening`, `deviceInfo`, `displayTitle`,
+  `displayAuthor`, `coverPath`, `bookId`, `serverVersion`.
+- Chapter `id` is an **Int** (0, 1, 2, ...), not a String.
 
 ## Progress
 _tbd_
@@ -67,7 +93,10 @@ _tbd_
 
 ## Surprises / version differences
 - ABS ≥ 2.18.0: web client under `/audiobookshelf`, API still at root paths.
-- ABS ≥ 2.26.0: JWT access + refresh tokens. Tokens live inside the `user` object of the
-  `/login` response (not top-level).
+- ABS ≥ 2.26.0: JWT access + refresh tokens inside the `user` object of `/login` response.
 - `GET /status` uses `serverVersion` (not `version`).
+- `GET /api/items/:id?expanded=1` → 404 on 2.38.0. Use `GET /api/items/:id` without params.
+- `forceDirectPlay` must be in the POST body, not query string.
+- Play session returns HLS by default; direct play gives per-file tracks with cumulative `startOffset`.
+- Chapter IDs are Ints in play sessions.
 - Demo server (audiobooks.dev) runs 2.38.0, demo account is `guest` type with null refreshToken.
