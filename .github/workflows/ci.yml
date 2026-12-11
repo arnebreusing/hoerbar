@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "vibe/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build & Test
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.app/Contents/Developer
+
+      - name: Swift test (HoerbarKit)
+        run: swift test --package-path HoerbarKit
+
+      - name: Build app
+        run: |
+          xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build 2>&1 | grep -E "error:|warning:" | head -40
+          xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build > /dev/null 2>&1
