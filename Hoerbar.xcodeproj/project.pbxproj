@@ -55,7 +55,6 @@
 			isa = PBXGroup;
 			children = (
 				BB0000000000000000000010 /* Hoerbar.app */,
-				BB0000000000000000000002 /* HoerbarKit */,
 			);
 			name = Products;
 			sourceTree = "<group>";
