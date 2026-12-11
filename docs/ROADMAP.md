@@ -1,0 +1,96 @@
+# Hørbar — Roadmap
+
+## Current status
+_Update this section at the end of every session (max ~10 lines)._
+
+- Project not started yet. Next: Phase 0.
+
+---
+
+Each phase ends with a working, buildable app and a short manual test (☐ Test).
+One phase may take several sessions; one session should not span more than one phase.
+
+## Phase 0 — Setup & API verification
+- [ ] Create Xcode project `Hoerbar` (macOS App, SwiftUI, macOS 26, Swift 6, strict concurrency,
+      folder-synchronized groups), display name "Hørbar", bundle ID `com.arnebreusing.hoerbar`
+- [ ] Create local Swift package `HoerbarKit` (library + test target) and link it to the app
+- [x] `.gitignore`, `LICENSE` (MIT), `README.md` skeleton (initial repo setup)
+- [ ] Add `Localizable.xcstrings` (en source, de)
+- [ ] Small CLI or test helper that reads `TestConfig.local.json` (server URL, user, password)
+      and calls the endpoints from CONCEPT.md §5 against the real server
+- [ ] Record server version, verified endpoints, request/response shapes and surprises in
+      `docs/API_NOTES.md`; save anonymized responses as test fixtures
+- [ ] ☐ Test: app launches with an empty window; `swift test` passes
+
+## Phase 1 — Connect & log in
+- [ ] Onboarding: enter server URL, normalize it, check `/status`, show server version and
+      available auth methods
+- [ ] Username/password login, tokens in Keychain, automatic token refresh, logout
+- [ ] OIDC login with PKCE via `ASWebAuthenticationSession`, redirect `hoerbar://oauth`;
+      clear in-app hint that the admin must allow this redirect URI on the server
+- [ ] Load current user + permissions
+- [ ] ☐ Test: log in with password and via OIDC; restart app → still logged in; logout works
+
+## Phase 2 — Browse the library
+- [ ] Sidebar with libraries (book and podcast libraries marked differently)
+- [ ] Home: personalized shelves (continue listening, continue series, recently added, …)
+- [ ] Library grid/list with paging, sort, filter; image cache for covers
+- [ ] Search
+- [ ] Book detail: metadata, description, chapters, series context
+- [ ] Series and authors views
+- [ ] ☐ Test: large library scrolls smoothly; search finds books, authors, series
+
+## Phase 3 — Playback engine
+- [ ] `PlaybackEngine` with play session (`/play`), direct play preferred
+- [ ] Multi-file timeline mapping + unit tests (seek across file boundaries both ways)
+- [ ] Chapters: current chapter, jump to chapter, next/previous
+- [ ] Skip back/forward (configurable), scrubber with global time
+- [ ] Variable speed (pitch-corrected, per-item memory, separate defaults books/podcasts)
+- [ ] Progress sync (interval, pause, seek, quit, sleep), session close, retry on network loss
+- [ ] Player bar + expanded player view
+- [ ] ☐ Test: play a multi-file book, seek across files, change speed, quit and relaunch →
+      resumes at the right position; progress is visible in the ABS web UI
+
+## Phase 4 — System integration
+- [ ] Now Playing info incl. cover and chapter
+- [ ] Remote commands: media keys, AirPods, Control Center
+- [ ] Dock menu with playback controls
+- [ ] App menu commands + keyboard shortcuts (see CONCEPT.md §6.7)
+- [ ] Restore last item on launch (paused)
+- [ ] ☐ Test: control playback only via media keys, AirPods and Dock menu
+
+## Phase 5 — Series
+- [ ] "Continue series" shelf on Home
+- [ ] Series detail with reading order and progress per book
+- [ ] When a book finishes: mark finished, offer "next in series" (or play it automatically,
+      setting)
+- [ ] ☐ Test: finish the last minute of a series book → next book is offered and starts correctly
+
+## Phase 6 — Podcasts
+- [ ] Podcast library: podcasts, episode lists (newest first, filter unplayed)
+- [ ] Play episodes (`/play/:episodeId`), episode progress, mark played/unplayed
+- [ ] Show notes: sanitized HTML, links open in browser, clickable timestamps
+- [ ] Subscription management: search, subscribe, check new episodes, download episodes on
+      the server, auto-download settings, unsubscribe — with permission checks
+- [ ] ☐ Test: subscribe to a new podcast from the app, download an episode on the server, play it
+
+## Phase 7 — Silence trimming (experimental)
+- [ ] Spike: `MTAudioProcessingTap` on a direct-play item; log RMS levels
+- [ ] Silence detection (threshold + minimum duration) with unit-tested logic
+- [ ] Rate boost during silence; restore user rate; works together with sync (`timeListened`)
+- [ ] Toggle per podcast + global default; "time saved" statistic
+- [ ] Auto-disable if the tap is unavailable (e.g. HLS)
+- [ ] ☐ Test: talk-heavy podcast with pauses sounds natural; no glitches at chapter/track edges
+
+## Phase 8 — Polish & release 1.0
+- [ ] Settings window (skip intervals, default speeds, silence trimming, auto-play next in series)
+- [ ] Error and offline states everywhere; empty states
+- [ ] Complete German translation; VoiceOver pass; keyboard navigation pass
+- [ ] App icon
+- [ ] README with screenshots, build instructions, OIDC setup note for server admins
+- [ ] GitHub release (unsigned build; README explains how to open it on macOS)
+- [ ] ☐ Test: fresh install on a second Mac/user account from the release build
+
+## Later
+Offline downloads · multiple servers/accounts · sleep timer · bookmarks · e-books ·
+backport to macOS 14/15 (search for `// macOS26:`) · signing & notarization

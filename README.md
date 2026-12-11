@@ -1,0 +1,27 @@
+# Hørbar
+
+A native macOS client for [Audiobookshelf](https://www.audiobookshelf.org) — listen to the
+audiobooks and podcasts on your self-hosted server with a real Mac app.
+
+> **Status: early development — not usable yet.**
+
+*Hørbar* is Danish/Norwegian for "audible".
+
+## Planned features (1.0)
+- Sign in with username/password or OpenID Connect
+- Browse libraries, series, authors; search
+- Streaming playback with chapters, variable speed and progress sync
+- Continue series
+- Podcasts: episodes, show notes, subscription management, silence trimming
+- Media keys, Now Playing, Dock menu, keyboard shortcuts
+- English and German UI
+
+## Requirements
+- macOS 26 or later
+- An Audiobookshelf server
+
+## Development
+See [`docs/CONCEPT.md`](docs/CONCEPT.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
+## License
+[MIT](LICENSE). Hørbar is an independent project and not affiliated with Audiobookshelf.
