@@ -136,10 +136,10 @@ struct APIProbe {
                let pretty = try? JSONSerialization.data(withJSONObject: json, options: .prettyPrinted),
                let str = String(data: pretty, encoding: .utf8) {
                 let lines = str.split(separator: "\n")
-                for line in lines.prefix(200) {
+                for line in lines.prefix(4000) {
                     print("  | \(line)")
                 }
-                if lines.count > 200 { print("  | ... (\(lines.count - 200) more lines)") }
+                if lines.count > 4000 { print("  | ... (\(lines.count - 4000) more lines)") }
             } else {
                 print("  raw: \(String(data: data, encoding: .utf8)?.prefix(500) ?? "<binary>")")
             }
