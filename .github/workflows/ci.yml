@@ -17,6 +17,9 @@ jobs:
       - name: Swift test (HoerbarKit)
         run: swift test --package-path HoerbarKit
 
+      - name: API probe (public demo server)
+        run: swift run --package-path HoerbarKit api-probe
+
       - name: Build app
         run: |
           xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build 2>&1 | tee /tmp/build.log | grep -E "error:|warning:" | head -40

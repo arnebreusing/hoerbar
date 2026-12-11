@@ -11,19 +11,28 @@ struct TestConfig: Codable {
 
 // MARK: - API Probe
 
-/// CLI helper that reads TestConfig.local.json and calls ABS endpoints
-/// to verify the API surface. Run with: swift run api-probe
+/// CLI helper that reads TestConfig.local.json (or falls back to the public demo server)
+/// and calls ABS endpoints to verify the API surface.
+/// Run with: swift run api-probe
 @main
 struct APIProbe {
+    static let publicDemo = TestConfig(
+        serverURL: "https://audiobooks.dev",
+        username: "demo",
+        password: "demo"
+    )
+
     static func main() async throws {
         let configPath = "TestConfig.local.json"
-        guard FileManager.default.fileExists(atPath: configPath) else {
-            FileHandle.standardError.write("Error: \(configPath) not found. Create it with serverURL, username, password.\n".data(using: .utf8)!)
-            exit(1)
+        let config: TestConfig
+        if FileManager.default.fileExists(atPath: configPath) {
+            let data = try Data(contentsOf: URL(fileURLWithPath: configPath))
+            config = try JSONDecoder().decode(TestConfig.self, from: data)
+            print("Using config from \(configPath)")
+        } else {
+            config = publicDemo
+            print("No \(configPath) found — using public demo server \(config.serverURL) (demo/demo)")
         }
-
-        let data = try Data(contentsOf: URL(fileURLWithPath: configPath))
-        let config = try JSONDecoder().decode(TestConfig.self, from: data)
 
         guard let serverURL = URL(string: config.serverURL) else {
             FileHandle.standardError.write("Error: invalid serverURL in config\n".data(using: .utf8)!)
@@ -32,7 +41,7 @@ struct APIProbe {
 
         let client = ABSClientImpl(serverURL: serverURL)
 
-        print("== GET /status ==")
+        print("\n== GET /status ==")
         do {
             let status = try await client.getServerStatus()
             print("version: \(status.version), isInit: \(status.isInit), mediaType: \(status.mediaType ?? "n/a")")
