@@ -15,17 +15,13 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build app
-        run: xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build
+        run: xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' -derivedDataPath ./build build
 
       - name: Ad-hoc sign
-        run: |
-          APP=$(find . -name "Hoerbar.app" -path "*/Build/Products/*" | head -1)
-          codesign --force --deep --sign - "$APP"
+        run: codesign --force --deep --sign - ./build/Build/Products/Debug/Hoerbar.app
 
       - name: Package app as zip
-        run: |
-          APP=$(find . -name "Hoerbar.app" -path "*/Build/Products/*" | head -1)
-          ditto -c -k --keepParent "$APP" Hoerbar.zip
+        run: ditto -c -k --keepParent ./build/Build/Products/Debug/Hoerbar.app Hoerbar.zip
 
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2

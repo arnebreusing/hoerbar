@@ -22,19 +22,14 @@ jobs:
 
       - name: Build app
         run: |
-          xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build 2>&1 | tee /tmp/build.log | grep -E "error:|warning:" | head -40
+          xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' -derivedDataPath ./build build 2>&1 | tee /tmp/build.log | grep -E "error:|warning:" | head -40
           test ${PIPESTATUS[0]} -eq 0
 
       - name: Ad-hoc sign
-        run: |
-          APP=$(find . -name "Hoerbar.app" -path "*/Build/Products/*" | head -1)
-          echo "Signing $APP"
-          codesign --force --deep --sign - "$APP"
+        run: codesign --force --deep --sign - ./build/Build/Products/Debug/Hoerbar.app
 
       - name: Package app as zip
-        run: |
-          APP=$(find . -name "Hoerbar.app" -path "*/Build/Products/*" | head -1)
-          ditto -c -k --keepParent "$APP" Hoerbar.zip
+        run: ditto -c -k --keepParent ./build/Build/Products/Debug/Hoerbar.app Hoerbar.zip
 
       - name: Upload app artifact
         uses: actions/upload-artifact@v4
