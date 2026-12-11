@@ -6,6 +6,12 @@ public protocol ABSClient: Sendable {
 
     func getServerStatus() async throws -> ServerStatus
     func login(username: String, password: String) async throws -> LoginResponse
+    func getMe() async throws -> ABSUser
+    func getLibraries() async throws -> [ABSLibrary]
+    func getPersonalizedShelves(libraryId: String) async throws -> [ABSShelf]
+    func getLibraryItems(libraryId: String, limit: Int) async throws -> ABSLibraryItemsPage
+    func getItem(id: String) async throws -> ABSItem
+    func startPlayback(itemId: String) async throws -> ABSPlaybackSession
 }
 
 /// Server status response from `GET /status`.
@@ -28,7 +34,6 @@ public struct LoginResponse: Codable, Sendable {
 
 /// Authenticated user from the ABS API.
 /// Verified: `accessToken` (JWT) and `refreshToken` are fields on the user object.
-/// `permissions` is a nested object — decoded loosely as a dictionary.
 public struct ABSUser: Codable, Sendable {
     public let id: String
     public let username: String
@@ -59,5 +64,195 @@ public struct ABSUser: Codable, Sendable {
         try c.encode(type, forKey: .type)
         try c.encodeIfPresent(accessToken, forKey: .accessToken)
         try c.encodeIfPresent(refreshToken, forKey: .refreshToken)
+    }
+}
+
+/// Library from `GET /api/libraries`.
+public struct ABSLibrary: Codable, Sendable, Identifiable {
+    public let id: String
+    public let name: String
+    public let mediaType: String
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, mediaType
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decode(String.self, forKey: .name)
+        mediaType = try c.decode(String.self, forKey: .mediaType)
+    }
+}
+
+/// A shelf from `GET /api/libraries/:id/personalized`.
+public struct ABSShelf: Codable, Sendable, Identifiable {
+    public let id: String
+    public let label: String
+    public let type: String
+    public let entities: [ABSItemMinified]
+
+    enum CodingKeys: String, CodingKey {
+        case id, label, type, entities
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        label = try c.decode(String.self, forKey: .label)
+        type = try c.decode(String.self, forKey: .type)
+        entities = try c.decodeIfPresent([ABSItemMinified].self, forKey: .entities) ?? []
+    }
+}
+
+/// Paged library items from `GET /api/libraries/:id/items`.
+public struct ABSLibraryItemsPage: Codable, Sendable {
+    public let results: [ABSItemMinified]
+    public let total: Int
+    public let limit: Int
+    public let page: Int
+
+    enum CodingKeys: String, CodingKey {
+        case results, total, limit, page
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        results = try c.decodeIfPresent([ABSItemMinified].self, forKey: .results) ?? []
+        total = try c.decodeIfPresent(Int.self, forKey: .total) ?? 0
+        limit = try c.decodeIfPresent(Int.self, forKey: .limit) ?? 0
+        page = try c.decodeIfPresent(Int.self, forKey: .page) ?? 0
+    }
+}
+
+/// Minified library item (list view).
+public struct ABSItemMinified: Codable, Sendable, Identifiable {
+    public let id: String
+    public let mediaType: String?
+    public let media: ABSMediaMinified?
+
+    enum CodingKeys: String, CodingKey {
+        case id, mediaType, media
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        mediaType = try c.decodeIfPresent(String.self, forKey: .mediaType)
+        media = try c.decodeIfPresent(ABSMediaMinified.self, forKey: .media)
+    }
+}
+
+/// Minified media metadata (title, author).
+public struct ABSMediaMinified: Codable, Sendable {
+    public let metadata: ABSMetadata?
+
+    public struct ABSMetadata: Codable, Sendable {
+        public let title: String?
+        public let authorName: String?
+        public let narratorName: String?
+        public let seriesName: String?
+
+        enum CodingKeys: String, CodingKey {
+            case title, authorName, narratorName, seriesName
+        }
+    }
+}
+
+/// Full item from `GET /api/items/:id?expanded=1`.
+public struct ABSItem: Codable, Sendable, Identifiable {
+    public let id: String
+    public let mediaType: String?
+    public let media: ABSMediaFull?
+
+    enum CodingKeys: String, CodingKey {
+        case id, mediaType, media
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        mediaType = try c.decodeIfPresent(String.self, forKey: .mediaType)
+        media = try c.decodeIfPresent(ABSMediaFull.self, forKey: .media)
+    }
+}
+
+/// Full media object with chapters, audio tracks, etc.
+public struct ABSMediaFull: Codable, Sendable {
+    public let metadata: ABSMediaMinified.ABSMetadata?
+    public let chapters: [ABSChapter]?
+    public let audioTracks: [ABSPlaybackTrack]?
+    public let duration: Double?
+
+    enum CodingKeys: String, CodingKey {
+        case metadata, chapters, audioTracks, duration
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        metadata = try c.decodeIfPresent(ABSMediaMinified.ABSMetadata.self, forKey: .metadata)
+        chapters = try c.decodeIfPresent([ABSChapter].self, forKey: .chapters)
+        audioTracks = try c.decodeIfPresent([ABSPlaybackTrack].self, forKey: .audioTracks)
+        duration = try c.decodeIfPresent(Double.self, forKey: .duration)
+    }
+}
+
+/// Chapter from an item.
+public struct ABSChapter: Codable, Sendable, Identifiable {
+    public let id: String
+    public let title: String
+    public let start: Double
+    public let end: Double
+}
+
+/// Audio track in a playback session.
+public struct ABSPlaybackTrack: Codable, Sendable, Identifiable {
+    public let id: String?
+    public let index: Int
+    public let startOffset: Double
+    public let duration: Double
+    public let contentUrl: String
+    public let mimeType: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id, index, startOffset, duration, contentUrl, mimeType
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id)
+        index = try c.decodeIfPresent(Int.self, forKey: .index) ?? 0
+        startOffset = try c.decodeIfPresent(Double.self, forKey: .startOffset) ?? 0
+        duration = try c.decodeIfPresent(Double.self, forKey: .duration) ?? 0
+        contentUrl = try c.decodeIfPresent(String.self, forKey: .contentUrl) ?? ""
+        mimeType = try c.decodeIfPresent(String.self, forKey: .mimeType)
+    }
+}
+
+/// Playback session from `POST /api/items/:id/play`.
+public struct ABSPlaybackSession: Codable, Sendable, Identifiable {
+    public let id: String
+    public let userId: String?
+    public let libraryItemId: String?
+    public let mediaType: String?
+    public let audioTracks: [ABSPlaybackTrack]
+    public let chapters: [ABSChapter]?
+    public let duration: Double?
+    public let playMethod: Int?
+
+    enum CodingKeys: String, CodingKey {
+        case id, userId, libraryItemId, mediaType, audioTracks, chapters, duration, playMethod
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        userId = try c.decodeIfPresent(String.self, forKey: .userId)
+        libraryItemId = try c.decodeIfPresent(String.self, forKey: .libraryItemId)
+        mediaType = try c.decodeIfPresent(String.self, forKey: .mediaType)
+        audioTracks = try c.decodeIfPresent([ABSPlaybackTrack].self, forKey: .audioTracks) ?? []
+        chapters = try c.decodeIfPresent([ABSChapter].self, forKey: .chapters)
+        duration = try c.decodeIfPresent(Double.self, forKey: .duration)
+        playMethod = try c.decodeIfPresent(Int.self, forKey: .playMethod)
     }
 }

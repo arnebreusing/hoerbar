@@ -35,27 +35,87 @@ struct APIProbe {
         }
 
         guard let serverURL = URL(string: config.serverURL) else {
-            FileHandle.standardError.write("Error: invalid serverURL in config\n".data(using: .utf8)!)
+            FileHandle.standardError.write("Error: invalid serverURL\n".data(using: .utf8)!)
             exit(1)
         }
 
         let client = ABSClientImpl(serverURL: serverURL)
 
-        print("\n== GET /status (typed) ==")
+        print("\n== GET /status ==")
         do {
-            let status = try await client.getServerStatus()
-            print("serverVersion: \(status.serverVersion), isInit: \(status.isInit), authMethods: \(status.authMethods)")
-        } catch {
-            print("FAILED: \(error)")
-        }
+            let s = try await client.getServerStatus()
+            print("serverVersion: \(s.serverVersion), authMethods: \(s.authMethods)")
+        } catch { print("FAILED: \(error)") }
 
-        print("\n== POST /login (typed) ==")
+        print("\n== POST /login ==")
         do {
             let login = try await client.login(username: config.username, password: config.password)
-            print("user: \(login.user.username), type: \(login.user.type)")
-            print("has accessToken: \(login.user.accessToken != nil), has refreshToken: \(login.user.refreshToken != nil)")
-        } catch {
-            print("FAILED: \(error)")
+            print("user: \(login.user.username), type: \(login.user.type), hasToken: \(login.user.accessToken != nil)")
+        } catch { print("FAILED: \(error)"); exit(1) }
+
+        print("\n== GET /api/me ==")
+        do {
+            let me = try await client.getMe()
+            print("id: \(me.id), username: \(me.username), type: \(me.type)")
+        } catch { print("FAILED: \(error)") }
+
+        print("\n== GET /api/libraries ==")
+        var libraries: [ABSLibrary] = []
+        do {
+            libraries = try await client.getLibraries()
+            for lib in libraries {
+                print("  library: \(lib.name) (\(lib.mediaType)) id=\(lib.id)")
+            }
+        } catch { print("FAILED: \(error)") }
+
+        guard let firstLib = libraries.first else {
+            print("\nNo libraries found — skipping library-dependent probes.")
+            return
+        }
+
+        print("\n== GET /api/libraries/\(firstLib.id)/personalized ==")
+        do {
+            let shelves = try await client.getPersonalizedShelves(libraryId: firstLib.id)
+            for shelf in shelves {
+                print("  shelf: \"\(shelf.label)\" type=\(shelf.type) entities=\(shelf.entities.count)")
+                for e in shelf.entities.prefix(3) {
+                    print("    - \(e.media?.metadata?.title ?? "?") (\(e.id))")
+                }
+            }
+        } catch { print("FAILED: \(error)") }
+
+        print("\n== GET /api/libraries/\(firstLib.id)/items?limit=5 ==")
+        var firstItemId: String?
+        do {
+            let page = try await client.getLibraryItems(libraryId: firstLib.id, limit: 5)
+            print("  total=\(page.total), page=\(page.page), limit=\(page.limit)")
+            for item in page.results {
+                print("    - \(item.media?.metadata?.title ?? "?") (\(item.id))")
+                if firstItemId == nil { firstItemId = item.id }
+            }
+        } catch { print("FAILED: \(error)") }
+
+        if let itemId = firstItemId {
+            print("\n== GET /api/items/\(itemId)?expanded=1 ==")
+            do {
+                let item = try await client.getItem(id: itemId)
+                let m = item.media
+                print("  title: \(m?.metadata?.title ?? "?")")
+                print("  author: \(m?.metadata?.authorName ?? "?")")
+                print("  duration: \(m?.duration.map { String(format: "%.1f", $0) } ?? "?")")
+                print("  chapters: \(m?.chapters?.count ?? 0), audioTracks: \(m?.audioTracks?.count ?? 0)")
+            } catch { print("FAILED: \(error)") }
+
+            print("\n== POST /api/items/\(itemId)/play ==")
+            do {
+                let session = try await client.startPlayback(itemId: itemId)
+                print("  sessionId: \(session.id)")
+                print("  mediaType: \(session.mediaType ?? "?"), duration: \(session.duration.map { String(format: "%.1f", $0) } ?? "?")")
+                print("  audioTracks: \(session.audioTracks.count), chapters: \(session.chapters?.count ?? 0)")
+                for track in session.audioTracks.prefix(3) {
+                    print("    track \(track.index): \(track.contentUrl) (\(String(format: "%.1f", track.duration))s)")
+                }
+            } catch { print("FAILED: \(error)") }
         }
     }
 }
