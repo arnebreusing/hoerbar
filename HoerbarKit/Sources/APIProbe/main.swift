@@ -116,12 +116,15 @@ struct APIProbe {
                 print("  mediaType: \(session.mediaType ?? "?"), duration: \(session.duration.map { String(format: "%.1f", $0) } ?? "?")")
                 print("  audioTracks: \(session.audioTracks.count), chapters: \(session.chapters?.count ?? 0)")
                 for track in session.audioTracks.prefix(3) {
-                    print("    track \(track.index): \(track.contentUrl) (\(String(format: "%.1f", track.duration))s)")
+                    print("    track \(track.index): \(track.mimeType ?? "?") \(track.contentUrl) (\(String(format: "%.1f", track.duration))s)")
                 }
             } catch {
                 print("FAILED (typed): \(error)")
                 await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)/play", method: "POST")
             }
+
+            print("\n== POST /api/items/\(itemId)/play?forceDirectPlay=1 (direct play) ==")
+            await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)/play?forceDirectPlay=1", method: "POST")
         }
     }
 

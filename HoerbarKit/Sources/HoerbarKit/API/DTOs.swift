@@ -197,17 +197,44 @@ public struct ABSMediaFull: Codable, Sendable {
     }
 }
 
-/// Chapter from an item.
+/// Chapter from an item or playback session.
+/// Note: `id` can be an Int (0, 1, ...) or a String depending on endpoint.
 public struct ABSChapter: Codable, Sendable, Identifiable {
     public let id: String
     public let title: String
     public let start: Double
     public let end: Double
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, start, end
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        start = try c.decodeIfPresent(Double.self, forKey: .start) ?? 0
+        end = try c.decodeIfPresent(Double.self, forKey: .end) ?? 0
+        if let s = try? c.decode(String.self, forKey: .id) {
+            id = s
+        } else if let i = try? c.decode(Int.self, forKey: .id) {
+            id = String(i)
+        } else {
+            id = UUID().uuidString
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(title, forKey: .title)
+        try c.encode(start, forKey: .start)
+        try c.encode(end, forKey: .end)
+    }
 }
 
 /// Audio track in a playback session.
 public struct ABSPlaybackTrack: Codable, Sendable, Identifiable {
-    public let id: String?
+    public let id: String
     public let index: Int
     public let startOffset: Double
     public let duration: Double
@@ -220,12 +247,28 @@ public struct ABSPlaybackTrack: Codable, Sendable, Identifiable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decodeIfPresent(String.self, forKey: .id)
+        if let s = try? c.decode(String.self, forKey: .id) {
+            id = s
+        } else if let i = try? c.decode(Int.self, forKey: .id) {
+            id = String(i)
+        } else {
+            id = UUID().uuidString
+        }
         index = try c.decodeIfPresent(Int.self, forKey: .index) ?? 0
         startOffset = try c.decodeIfPresent(Double.self, forKey: .startOffset) ?? 0
         duration = try c.decodeIfPresent(Double.self, forKey: .duration) ?? 0
         contentUrl = try c.decodeIfPresent(String.self, forKey: .contentUrl) ?? ""
         mimeType = try c.decodeIfPresent(String.self, forKey: .mimeType)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(index, forKey: .index)
+        try c.encode(startOffset, forKey: .startOffset)
+        try c.encode(duration, forKey: .duration)
+        try c.encode(contentUrl, forKey: .contentUrl)
+        try c.encodeIfPresent(mimeType, forKey: .mimeType)
     }
 }
 
