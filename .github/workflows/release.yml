@@ -1,0 +1,33 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+jobs:
+  release:
+    name: Build & Release
+    runs-on: macos-26
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build app
+        run: xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build
+
+      - name: Ad-hoc sign
+        run: |
+          APP=$(find . -name "Hoerbar.app" -path "*/Build/Products/*" | head -1)
+          codesign --force --deep --sign - "$APP"
+
+      - name: Package app as zip
+        run: |
+          APP=$(find . -name "Hoerbar.app" -path "*/Build/Products/*" | head -1)
+          ditto -c -k --keepParent "$APP" Hoerbar.zip
+
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: Hoerbar.zip

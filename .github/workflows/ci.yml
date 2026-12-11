@@ -24,3 +24,21 @@ jobs:
         run: |
           xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build 2>&1 | tee /tmp/build.log | grep -E "error:|warning:" | head -40
           test ${PIPESTATUS[0]} -eq 0
+
+      - name: Ad-hoc sign
+        run: |
+          APP=$(find . -name "Hoerbar.app" -path "*/Build/Products/*" | head -1)
+          echo "Signing $APP"
+          codesign --force --deep --sign - "$APP"
+
+      - name: Package app as zip
+        run: |
+          APP=$(find . -name "Hoerbar.app" -path "*/Build/Products/*" | head -1)
+          ditto -c -k --keepParent "$APP" Hoerbar.zip
+
+      - name: Upload app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hoerbar.app (unsigned, ad-hoc signed)
+          path: Hoerbar.zip
+          retention-days: 30
