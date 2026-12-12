@@ -121,6 +121,8 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
   `chapters`, `startedAt`, `updatedAt`, `timeListening`, `deviceInfo`, `displayTitle`,
   `displayAuthor`, `coverPath`, `bookId`, `serverVersion`.
 - Chapter `id` is an **Int** (0, 1, 2, ...), not a String.
+- Session top-level `currentTime` = the user's saved progress for the item/episode —
+  use it to resume (client passes no startAt → seek to session.currentTime).
 
 ### `POST /api/session/:id/sync`
 - Bearer auth. Body: `{ "currentTime": <sec>, "timeListened": <sec>, "duration": <sec> }`.

@@ -54,13 +54,15 @@ public final class PlaybackEngine {
     // MARK: - Transport
 
     /// Start (or resume) playback of an item via a direct-play session.
+    /// `startAt == 0` resumes at the saved server position (session.currentTime).
     public func play(itemId: String, title: String, startAt: Double = 0) async {
-        await loadSession(itemId: itemId, episodeId: nil, title: title, startAt: startAt, autoplay: true)
+        await loadSession(itemId: itemId, episodeId: nil, title: title, startAt: startAt > 0 ? startAt : nil, autoplay: true)
     }
 
     /// Play a podcast episode via `POST /api/items/:id/play/:episodeId` (direct play).
+    /// `startAt == 0` resumes at the saved episode position.
     public func playEpisode(itemId: String, episodeId: String, title: String, startAt: Double = 0) async {
-        await loadSession(itemId: itemId, episodeId: episodeId, title: title, startAt: startAt, autoplay: true)
+        await loadSession(itemId: itemId, episodeId: episodeId, title: title, startAt: startAt > 0 ? startAt : nil, autoplay: true)
     }
 
     /// Load the last played item paused at the best-known position.
@@ -78,10 +80,12 @@ public final class PlaybackEngine {
         await loadSession(itemId: last.itemId, title: last.title, startAt: startAt, autoplay: false)
     }
 
-    private func loadSession(itemId: String, episodeId: String? = nil, title: String, startAt: Double, autoplay: Bool) async {
+    private func loadSession(itemId: String, episodeId: String? = nil, title: String, startAt: Double?, autoplay: Bool) async {
         state = .loading
         do {
             let session = try await client.startPlaybackDirect(itemId: itemId, episodeId: episodeId)
+            // nil startAt = resume: the session carries the saved position in currentTime.
+            let effectiveStart = startAt ?? session.currentTime ?? 0
             // AVPlayer cannot send Authorization headers: the access token goes into the URL
             // as ?token= (verified: file endpoints return 401 without it).
             let accessToken = await client.accessTokenSnapshot()
@@ -108,7 +112,7 @@ public final class PlaybackEngine {
             self.player = queue
             observeTime()
             loadTracks(from: 0)
-            seek(toGlobal: startAt)
+            seek(toGlobal: effectiveStart)
             if autoplay {
                 state = .playing
                 applySpeed() // rate = playbackSpeed starts playback

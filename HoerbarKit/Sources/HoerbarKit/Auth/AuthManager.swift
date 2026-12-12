@@ -127,6 +127,11 @@ public final class AuthManager {
         try await client.getMe()
     }
 
+    /// Saved progress for an item (nil on 404).
+    public func getProgress(itemId: String) async throws -> ABSMediaProgress? {
+        try await client.getProgress(itemId: itemId)
+    }
+
     /// Episode progress for a podcast episode (nil on 404).
     public func getEpisodeProgress(itemId: String, episodeId: String) async throws -> ABSMediaProgress? {
         try await client.getEpisodeProgress(itemId: itemId, episodeId: episodeId)

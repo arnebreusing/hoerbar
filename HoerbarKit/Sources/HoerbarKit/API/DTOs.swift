@@ -443,9 +443,11 @@ public struct ABSMediaFull: Codable, Sendable {
     public let audioTracks: [ABSPlaybackTrack]?
     public let duration: Double?
     public let episodes: [ABSEpisode]?
+    /// Book/podcast description (may contain HTML).
+    public let description: String?
 
     enum CodingKeys: String, CodingKey {
-        case metadata, chapters, audioTracks, duration, episodes
+        case metadata, chapters, audioTracks, duration, episodes, description
     }
 
     public init(from decoder: Decoder) throws {
@@ -455,6 +457,7 @@ public struct ABSMediaFull: Codable, Sendable {
         audioTracks = try c.decodeIfPresent([ABSPlaybackTrack].self, forKey: .audioTracks)
         duration = try c.decodeIfPresent(Double.self, forKey: .duration)
         episodes = try c.decodeIfPresent([ABSEpisode].self, forKey: .episodes)
+        description = try c.decodeIfPresent(String.self, forKey: .description)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -464,6 +467,7 @@ public struct ABSMediaFull: Codable, Sendable {
         try c.encodeIfPresent(audioTracks, forKey: .audioTracks)
         try c.encodeIfPresent(duration, forKey: .duration)
         try c.encodeIfPresent(episodes, forKey: .episodes)
+        try c.encodeIfPresent(description, forKey: .description)
     }
 }
 
@@ -619,9 +623,11 @@ public struct ABSPlaybackSession: Codable, Sendable, Identifiable {
     public let chapters: [ABSChapter]?
     public let duration: Double?
     public let playMethod: Int?
+    /// Saved progress (seconds) for this item/episode — the resume position.
+    public let currentTime: Double?
 
     enum CodingKeys: String, CodingKey {
-        case id, userId, libraryItemId, mediaType, audioTracks, chapters, duration, playMethod
+        case id, userId, libraryItemId, mediaType, audioTracks, chapters, duration, playMethod, currentTime
     }
 
     public init(from decoder: Decoder) throws {
@@ -634,5 +640,6 @@ public struct ABSPlaybackSession: Codable, Sendable, Identifiable {
         chapters = try c.decodeIfPresent([ABSChapter].self, forKey: .chapters)
         duration = try c.decodeIfPresent(Double.self, forKey: .duration)
         playMethod = try c.decodeIfPresent(Int.self, forKey: .playMethod)
+        currentTime = try c.decodeIfPresent(Double.self, forKey: .currentTime)
     }
 }
