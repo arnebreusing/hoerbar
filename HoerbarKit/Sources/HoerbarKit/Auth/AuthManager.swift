@@ -16,14 +16,14 @@ public final class AuthManager {
     public private(set) var state: State = .idle
 
     /// Factory so tests can inject a mock client per server URL.
-    private let clientFactory: @Sendable (URL) -> any ABSClient
+    private let clientFactory: (URL) -> any ABSClient
     private let tokenStore: TokenStore
     private var client: any ABSClient
 
     public var serverURL: URL { client.serverURL }
 
     public init(
-        clientFactory: @Sendable @escaping (URL) -> any ABSClient = { ABSClientImpl(serverURL: $0) },
+        clientFactory: @escaping (URL) -> any ABSClient = { ABSClientImpl(serverURL: $0) },
         tokenStore: TokenStore = KeychainTokenStore(),
         initialServerURL: URL = URL(string: "https://audiobooks.dev")!
     ) {

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Protocol for the Audiobookshelf API client.
-public protocol ABSClient: Sendable {
+public protocol ABSClient {
     var serverURL: URL { get }
 
     func getServerStatus() async throws -> ServerStatus
@@ -26,7 +26,7 @@ public struct TokenPair: Codable, Sendable, Equatable {
 /// Verified against audiobooks.dev (ABS 2.38.0):
 /// `{ "app": "audiobookshelf", "isInit": true, "language": "en-us",
 ///    "serverVersion": "2.38.0", "authMethods": ["local"], "authFormData": {...} }`
-public struct ServerStatus: Codable, Sendable {
+public struct ServerStatus: Codable, Sendable, Equatable {
     public let app: String?
     public let isInit: Bool
     public let language: String?
