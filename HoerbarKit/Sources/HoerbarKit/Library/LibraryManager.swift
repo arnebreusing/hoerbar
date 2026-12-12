@@ -79,7 +79,7 @@ public final class LibraryManager {
     public func loadSeries() async {
         guard let id = selectedLibraryId else { return }
         do {
-            series = try await client.getSeries(libraryId: id).results
+            series = try await client.getSeries(libraryId: id, limit: 50).results
         } catch {
             self.error = error.localizedDescription
         }
@@ -88,7 +88,7 @@ public final class LibraryManager {
     public func loadAuthors() async {
         guard let id = selectedLibraryId else { return }
         do {
-            authors = try await client.getAuthors(libraryId: id).results
+            authors = try await client.getAuthors(libraryId: id, limit: 50).results
         } catch {
             self.error = error.localizedDescription
         }
