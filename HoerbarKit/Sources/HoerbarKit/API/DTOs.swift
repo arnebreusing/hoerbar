@@ -87,12 +87,34 @@ public struct ABSSearchResults: Codable, Sendable {
         case book, series, authors, podcast
     }
 
+    /// Search wraps items: book/podcast entries are `{ "libraryItem": {...} }`,
+    /// series entries are `{ "series": {...}, "books": [...] }` (verified in ABS source,
+    /// libraryItemsBookFilters.search). Accept flat arrays too, just in case.
+    private struct ItemWrapper: Codable {
+        let libraryItem: ABSItemMinified?
+    }
+
+    private struct SeriesWrapper: Codable {
+        let series: ABSSeries?
+    }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        book = try c.decodeIfPresent([ABSItemMinified].self, forKey: .book) ?? []
-        series = try c.decodeIfPresent([ABSSeries].self, forKey: .series) ?? []
+        book = Self.decodeWrappedItems(c, .book)
+        podcast = Self.decodeWrappedItems(c, .podcast)
+        if let wrapped = try? c.decode([SeriesWrapper].self, forKey: .series), wrapped.contains(where: { $0.series != nil }) {
+            series = wrapped.compactMap(\.series)
+        } else {
+            series = (try? c.decode([ABSSeries].self, forKey: .series)) ?? []
+        }
         author = try c.decodeIfPresent([ABSAuthor].self, forKey: .authors) ?? []
-        podcast = try c.decodeIfPresent([ABSItemMinified].self, forKey: .podcast) ?? []
+    }
+
+    private static func decodeWrappedItems(_ c: KeyedDecodingContainer<ABSSearchResults.CodingKeys>, _ key: ABSSearchResults.CodingKeys) -> [ABSItemMinified] {
+        if let wrapped = try? c.decode([ItemWrapper].self, forKey: key), wrapped.contains(where: { $0.libraryItem != nil }) {
+            return wrapped.compactMap(\.libraryItem)
+        }
+        return (try? c.decode([ABSItemMinified].self, forKey: key)) ?? []
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -353,6 +375,31 @@ public struct ABSMediaMinified: Codable, Sendable {
         enum CodingKeys: String, CodingKey {
             case title, authorName, narratorName, seriesName
         }
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case metadata, title, authorName, narratorName
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        if let md = try? c.decode(ABSMetadata.self, forKey: .metadata) {
+            metadata = md
+        } else {
+            // Search results embed the media object directly (flat title/authorName/...),
+            // not under a "metadata" key.
+            let title = try? c.decode(String.self, forKey: .title)
+            let authorName = try? c.decode(String.self, forKey: .authorName)
+            let narratorName = try? c.decode(String.self, forKey: .narratorName)
+            metadata = (title ?? authorName ?? narratorName) != nil
+                ? ABSMetadata(title: title, authorName: authorName, narratorName: narratorName, seriesName: nil)
+                : nil
+        }
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(metadata, forKey: .metadata)
     }
 }
 

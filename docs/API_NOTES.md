@@ -73,11 +73,13 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
   "authorName": "...", ... } } }`
 
 ### `GET /api/libraries/:id/search?q=...&limit=N`
-- Bearer auth. HTTP 200. Top-level keys (verified 2.38.0): `book`, `series`, `authors`,
-  `podcast`, `tags`, `genres`, `narrators` — each an array.
-- Note: `authors` is PLURAL. Search-result entries may lack plain `id` (use `libraryItemId`);
-  series entries too. Decode leniently.
-- Verified: q=aesop → 5 books, 1 series, 1 author.
+- Bearer auth. HTTP 200. Top-level keys (verified 2.38.0 + ABS source `libraryItemsBookFilters.search`):
+  `book`, `series`, `authors`, `podcast`, `tags`, `genres`, `narrators`.
+- **Wrapped entries:** `book`/`podcast` are `[{ "libraryItem": { ...expanded item } }]`;
+  `series` are `[{ "series": {...}, "books": [...] }]`. NOT flat item arrays.
+- The embedded `media` is the **flat media object** (book: `title`, `authorName`, …), not
+  `{ "metadata": {...} }` — decode both shapes.
+- `authors` is PLURAL. Verified: q=aesop → 5 books, 1 series, 1 author.
 
 ### `GET /api/libraries/:id/series?limit=N` / `.../authors?limit=N`
 - Bearer auth. Paged: `{ "results": [...], "total": N }`. Series/author have `id` + `name` here.
