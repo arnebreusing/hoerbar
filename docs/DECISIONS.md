@@ -64,3 +64,10 @@ ABS responses vary by endpoint and version (search entries use `libraryItemId` o
 `authors` is plural in search but the authors endpoint also uses `authors`; chapter ids are Int).
 All DTOs decode with fallbacks and never throw on unknown/missing fields.
 *Why:* verified against audiobooks.dev 2.38.0 — strict decoding broke on real responses.
+
+### D11 — Now Playing artwork via `MPMediaItemArtwork(image:)`, never a provider closure
+`MPMediaItemArtwork(boundsSize:imageProvider:)` invokes the closure on MediaPlayer's internal
+queue (`*/accessQueue`); a closure inferred `@MainActor` there crashes with
+`dispatch_assert_queue` / `EXC_BREAKPOINT` (observed in crash reports on macOS 26.7.2).
+The `init(image:)` variant encodes the image synchronously and is safe.
+*Why:* crash repro 2026-12-12, fixed by using `MPMediaItemArtwork(image:)`.

@@ -46,7 +46,7 @@ public final class NowPlayingBridge {
                     .appending(queryItems: [URLQueryItem(name: "width", value: "600")])
                 if let data = await coverLoader.imageData(for: url), let nsImage = NSImage(data: data) {
                     var updated = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
-                    updated[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(boundsSize: nsImage.size) { _ in nsImage }
+                    updated[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(image: nsImage)
                     MPNowPlayingInfoCenter.default().nowPlayingInfo = updated
                 }
             }
