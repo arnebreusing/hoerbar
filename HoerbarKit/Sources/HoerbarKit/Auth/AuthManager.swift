@@ -105,6 +105,23 @@ public final class AuthManager {
         state = .idle
     }
 
+    // MARK: - Services
+
+    /// Library browsing manager bound to the current client.
+    public func makeLibraryManager() -> LibraryManager {
+        LibraryManager(client: client)
+    }
+
+    /// Cover image loader that uses the current access token.
+    public func makeCoverLoader() -> CoverLoader {
+        CoverLoader(tokenProvider: { [client] in await client.accessTokenSnapshot() })
+    }
+
+    /// Item detail fetcher bound to the current client.
+    public func getItem(id: String) async throws -> ABSItem {
+        try await client.getItem(id: id)
+    }
+
     // MARK: - Private
 
     private func useClient(_ newClient: any ABSClient, url: URL) async {

@@ -1,0 +1,82 @@
+import SwiftUI
+import HoerbarKit
+
+/// Main app shell: sidebar (Home, libraries, series, authors) + content.
+struct AppShellView: View {
+    let auth: AuthManager
+    @State private var libraryManager: LibraryManager
+    @State private var coverLoader: CoverLoader
+    @State private var selection: SidebarItem? = .home
+    @State private var selectedItemId: String?
+
+    init(auth: AuthManager) {
+        self.auth = auth
+        _libraryManager = State(initialValue: auth.makeLibraryManager())
+        _coverLoader = State(initialValue: auth.makeCoverLoader())
+    }
+
+    enum SidebarItem: Hashable, Identifiable {
+        case home
+        case library(id: String)
+        case series
+        case authors
+
+        var id: String {
+            switch self {
+            case .home: return "home"
+            case .library(let id): return "lib-\(id)"
+            case .series: return "series"
+            case .authors: return "authors"
+            }
+        }
+    }
+
+    var body: some View {
+        NavigationSplitView {
+            List(selection: $selection) {
+                Section("Home") {
+                    Label("Home", systemImage: "house").tag(SidebarItem.home)
+                }
+                Section("Libraries") {
+                    ForEach(libraryManager.libraries) { lib in
+                        Label(lib.name, systemImage: lib.mediaType == "podcast" ? "waveform" : "books.vertical")
+                            .tag(SidebarItem.library(id: lib.id))
+                    }
+                }
+                Section("Browse") {
+                    Label("Series", systemImage: "list.bullet").tag(SidebarItem.series)
+                    Label("Authors", systemImage: "person").tag(SidebarItem.authors)
+                }
+            }
+            .navigationSplitViewColumnWidth(min: 180, ideal: 220)
+            .task {
+                await libraryManager.loadLibraries()
+                await libraryManager.loadHome()
+            }
+        } content: {
+            Group {
+                switch selection {
+                case .home, .none:
+                    HomeShelvesView(manager: libraryManager, coverLoader: coverLoader, serverURL: auth.serverURL) { itemId in
+                        selectedItemId = itemId
+                    }
+                case .library(let id):
+                    LibraryItemsView(manager: libraryManager, libraryId: id, coverLoader: coverLoader, serverURL: auth.serverURL) { itemId in
+                        selectedItemId = itemId
+                    }
+                case .series:
+                    SeriesListView(manager: libraryManager)
+                case .authors:
+                    AuthorsListView(manager: libraryManager)
+                }
+            }
+        } detail: {
+            if let selectedItemId {
+                ItemDetailView(itemId: selectedItemId, auth: auth, coverLoader: coverLoader)
+            } else {
+                Text("Select an item")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}

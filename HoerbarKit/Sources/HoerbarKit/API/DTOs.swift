@@ -14,12 +14,97 @@ public protocol ABSClient: Sendable {
     func setTokens(access: String, refresh: String?) async
     func setTokenRotationHandler(_ handler: (@Sendable (String, String?) async -> Void)?) async
     func finishOIDCLogin(flow: OIDCFlow, redirect: URL) async throws -> LoginResponse
+    func searchLibrary(libraryId: String, query: String, limit: Int) async throws -> ABSSearchResults
+    func getSeries(libraryId: String, limit: Int) async throws -> ABSSeriesPage
+    func getAuthors(libraryId: String, limit: Int) async throws -> ABSAuthorPage
+    func accessTokenSnapshot() async -> String?
 }
 
 /// A fresh access/refresh token pair from `POST /auth/refresh`.
 public struct TokenPair: Codable, Sendable, Equatable {
     public let accessToken: String
     public let refreshToken: String?
+}
+
+/// Search results from `GET /api/libraries/:id/search?q=...` — grouped by entity type.
+public struct ABSSearchResults: Codable, Sendable {
+    public let book: [ABSItemMinified]?
+    public let series: [ABSSeries]?
+    public let author: [ABSAuthor]?
+    public let podcast: [ABSItemMinified]?
+
+    public init(book: [ABSItemMinified]? = nil, series: [ABSSeries]? = nil, author: [ABSAuthor]? = nil, podcast: [ABSItemMinified]? = nil) {
+        self.book = book
+        self.series = series
+        self.author = author
+        self.podcast = podcast
+    }
+}
+
+/// A series from `GET /api/libraries/:id/series`.
+public struct ABSSeries: Codable, Sendable, Identifiable, Equatable {
+    public let id: String
+    public let name: String
+
+    enum CodingKeys: String, CodingKey { case id, name }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+    }
+}
+
+/// Paged series list.
+public struct ABSSeriesPage: Codable, Sendable {
+    public let results: [ABSSeries]
+    public let total: Int
+
+    public init(results: [ABSSeries] = [], total: Int = 0) {
+        self.results = results
+        self.total = total
+    }
+
+    enum CodingKeys: String, CodingKey { case results, total }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        results = try c.decodeIfPresent([ABSSeries].self, forKey: .results) ?? []
+        total = try c.decodeIfPresent(Int.self, forKey: .total) ?? 0
+    }
+}
+
+/// An author from `GET /api/libraries/:id/authors`.
+public struct ABSAuthor: Codable, Sendable, Identifiable, Equatable {
+    public let id: String
+    public let name: String
+
+    enum CodingKeys: String, CodingKey { case id, name }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decode(String.self, forKey: .id)
+        name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+    }
+}
+
+/// Paged author list.
+public struct ABSAuthorPage: Codable, Sendable {
+    public let results: [ABSAuthor]
+    public let total: Int
+
+    public init(results: [ABSAuthor] = [], total: Int = 0) {
+        self.results = results
+        self.total = total
+    }
+
+    enum CodingKeys: String, CodingKey { case results, total }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        results = try c.decodeIfPresent([ABSAuthor].self, forKey: .results) ?? []
+        total = try c.decodeIfPresent(Int.self, forKey: .total) ?? 0
+    }
 }
 
 /// Server status response from `GET /status`.

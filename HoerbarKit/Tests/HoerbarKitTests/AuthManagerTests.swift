@@ -40,6 +40,12 @@ actor MockABSClient: ABSClient {
     func finishOIDCLogin(flow: OIDCFlow, redirect: URL) async throws -> LoginResponse {
         throw ABSError.serverError(message: "n/a")
     }
+    func searchLibrary(libraryId: String, query: String, limit: Int) async throws -> ABSSearchResults {
+        ABSSearchResults()
+    }
+    func getSeries(libraryId: String, limit: Int) async throws -> ABSSeriesPage { ABSSeriesPage() }
+    func getAuthors(libraryId: String, limit: Int) async throws -> ABSAuthorPage { ABSAuthorPage() }
+    func accessTokenSnapshot() async -> String? { nil }
     func getLibraries() async throws -> [ABSLibrary] { [] }
     func getPersonalizedShelves(libraryId: String) async throws -> [ABSShelf] { [] }
     func getLibraryItems(libraryId: String, limit: Int) async throws -> ABSLibraryItemsPage {

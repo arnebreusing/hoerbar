@@ -250,6 +250,54 @@ public actor ABSClientImpl: ABSClient {
         }
     }
 
+    public func searchLibrary(libraryId: String, query: String, limit: Int = 12) async throws -> ABSSearchResults {
+        let (data, http) = try await request(
+            path: "api/libraries/\(libraryId)/search",
+            queryItems: [
+                URLQueryItem(name: "q", value: query),
+                URLQueryItem(name: "limit", value: "\(limit)")
+            ]
+        )
+        try checkStatus(http)
+        do {
+            return try JSONDecoder().decode(ABSSearchResults.self, from: data)
+        } catch {
+            throw ABSError.decodingError(underlying: error.localizedDescription)
+        }
+    }
+
+    public func getSeries(libraryId: String, limit: Int = 50) async throws -> ABSSeriesPage {
+        let (data, http) = try await request(
+            path: "api/libraries/\(libraryId)/series",
+            queryItems: [URLQueryItem(name: "limit", value: "\(limit)")]
+        )
+        try checkStatus(http)
+        do {
+            return try JSONDecoder().decode(ABSSeriesPage.self, from: data)
+        } catch {
+            throw ABSError.decodingError(underlying: error.localizedDescription)
+        }
+    }
+
+    public func getAuthors(libraryId: String, limit: Int = 50) async throws -> ABSAuthorPage {
+        let (data, http) = try await request(
+            path: "api/libraries/\(libraryId)/authors",
+            queryItems: [URLQueryItem(name: "limit", value: "\(limit)")]
+        )
+        try checkStatus(http)
+        do {
+            return try JSONDecoder().decode(ABSAuthorPage.self, from: data)
+        } catch {
+            throw ABSError.decodingError(underlying: error.localizedDescription)
+        }
+    }
+
+    /// Cover image URL for an item. No auth needed beyond the usual bearer header on fetch.
+    public nonisolated func coverURL(itemId: String, width: Int = 300) -> URL {
+        serverURL.appendingPathComponent("api/items/\(itemId)/cover")
+            .appending(queryItems: [URLQueryItem(name: "width", value: "\(width)")])
+    }
+
     // MARK: - Internal DTOs
 
     private struct LibrariesResponse: Codable {

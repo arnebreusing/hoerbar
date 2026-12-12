@@ -20,10 +20,8 @@ struct ContentView: View {
 
     var body: some View {
         Group {
-            if case .loggedIn(let user, let serverURL) = auth.state {
-                HomeView(user: user, serverURL: serverURL) {
-                    Task { await auth.logout() }
-                }
+            if case .loggedIn = auth.state {
+                AppShellView(auth: auth)
             } else {
                 OnboardingView(auth: auth)
             }
