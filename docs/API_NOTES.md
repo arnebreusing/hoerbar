@@ -38,6 +38,11 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
   Root/normal users on ABS ≥ 2.26 should get both access + refresh JWT.
 - Auth for subsequent API calls: `Authorization: Bearer <accessToken>`.
 
+### `POST /auth/refresh`
+- ABS ≥ 2.26: refresh tokens are valid ONLY on this endpoint (CVE-2026-73085, fixed 2.36.0).
+- Send the refresh token as `Authorization: Bearer <refreshToken>`, empty JSON body.
+- Returns a new token pair `{ "accessToken": "...", "refreshToken": "..." }` (rotation).
+
 ## Libraries & items
 
 ### `GET /api/me`

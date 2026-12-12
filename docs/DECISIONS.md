@@ -45,3 +45,10 @@ The maintainer's environment has no Xcode. App testing happens by downloading th
 ad-hoc-signed `Hoerbar.zip` artifact from GitHub Actions runs (retention 7 days).
 Local `xcodebuild`/Xcode steps in the ROADMAP are therefore verified by CI only.
 *Why:* recorded so future sessions don't assume a local Mac build is possible here.
+
+### D8 — Auth tokens in Keychain only; session restore via `/api/me`
+Tokens are stored with `SecItem*` under a fixed service name (accessible after first unlock).
+On launch, the stored access token is verified with `GET /api/me`; on failure the stored
+credentials are dropped and the user lands on onboarding.
+*Why:* AGENTS.md rule (Keychain only, never UserDefaults/files); `/api/me` is the cheapest
+validity check.
