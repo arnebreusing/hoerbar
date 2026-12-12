@@ -19,6 +19,9 @@ _Update this section at the end of every session (max ~10 lines)._
   `publishedAt` arrives as epoch-millis number, not string (fixed + unit-tested, API_NOTES);
   login fields submit on Enter; podcast detail chosen by item mediaType, not sidebar selection;
   CoverLoader uses a dedicated URLSession (10 connections/host).
+- Bugfix 2026-12-12 (debug session 3): search results decoded wrong — ABS wraps entries as
+  { libraryItem } / { series, books } with flat media; fixed + unit-tested. Note: audiobooks.dev
+  rate-limits (HTTP 403) after bursts of API probes — checkServer test fails while limited.
   Next: finish Phase 6 (subscribe/check-new/download) or Phase 7 (silence trimming).
 
 ---
