@@ -12,6 +12,9 @@ _Update this section at the end of every session (max ~10 lines)._
   "Log out" button (AuthManager.logout existed but had no UI). Build green; 37 tests pass
   except KeychainTokenStore, which fails in this shell env on a clean tree too (CI green).
   Known: access tokens live ~1h on ABS 2.38.0; demo guest cannot refresh (see DECISIONS D12).
+- Bugfixes 2026-12-12 (debug session): restored session no longer auto-plays (rate only applied
+  while playing); detail views reload on item change (.task(id:)); logout moved to a toolbar
+  icon; library search field added. Keychain prompt per build = ad-hoc signing, see DECISIONS D13.
   Next: finish Phase 6 (subscribe/check-new/download) or Phase 7 (silence trimming).
 
 ---
@@ -47,7 +50,8 @@ One phase may take several sessions; one session should not span more than one p
 - [x] Sidebar with libraries (book and podcast libraries marked differently)
 - [x] Home: personalized shelves (continue listening, continue series, recently added, …)
 - [x] Library grid with paging; image cache for covers (CoverLoader, in-memory)
-- [x] Search endpoint wired (`/api/libraries/:id/search`) — UI search field still TODO
+- [x] Search endpoint wired (`/api/libraries/:id/search`) + `.searchable` field in the library
+      view (debounced; shows books/podcasts/series/authors)
 - [x] Book detail: metadata, chapters
 - [x] Series and authors views (list)
 - [ ] ☐ Test: large library scrolls smoothly; search finds books, authors, series (manual via CI artifact)

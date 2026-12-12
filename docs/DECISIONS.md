@@ -82,3 +82,16 @@ load and on 2.38.0 access tokens live ~1 h, so very long playback without a seek
 the token expires (the demo guest account cannot refresh at all). A resource-loader delegate
 with live token refresh is the follow-up if this bites in practice.
 *Why:* verified against audiobooks.dev 2.38.0 — file URL returns 401 without token, 206 with `?token=`.
+
+### D13 — Keychain prompt on every launch with ad-hoc signed builds
+macOS keys the "Always allow" Keychain trust on the app's designated requirement (code signature).
+`xcodebuild` ad-hoc signs every build, so each rebuild has a new hash and the Keychain access
+prompt returns even after "Always allow". Additionally, the demo server (audiobooks.dev) issues
+~1 h access tokens and the guest account has a null refreshToken, so a failed `restoreSession`
+deletes the stored credentials — the next launch creates a fresh Keychain item, which prompts
+again even with an unchanged signature.
+*Fix for local dev:* sign with a stable identity (Xcode: Signing & Capabilities → "Sign to Run
+Locally" with an Apple ID, or a self-signed code-signing certificate via Keychain Access →
+Certificate Assistant), then "Always allow" sticks across rebuilds. Against your own server
+the refresh token keeps the Keychain entry alive, so there is no repeated prompt. Release
+builds stay unsigned per the release plan (see README).
