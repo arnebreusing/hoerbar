@@ -75,7 +75,7 @@ public actor ABSClientImpl: ABSClient {
             try await task.value
             return
         }
-        let task = Task { try await self.refreshTokens() }
+        let task = Task<Void, Error> { _ = try await self.refreshTokens() }
         refreshTask = task
         defer { refreshTask = nil }
         try await task.value

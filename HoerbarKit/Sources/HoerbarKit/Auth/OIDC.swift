@@ -8,7 +8,7 @@ import CryptoKit
 /// 2. IdP redirects to `hoerbar://oauth?code=…&state=…`.
 /// 3. `GET /auth/openid/callback?state=…&code=…&code_verifier=…&x-return-tokens=true`
 ///    with the same cookie session → returns the ABS login response (user incl. tokens).
-public struct OIDCFlow {
+public struct OIDCFlow: Sendable {
     public static let clientId = "Audiobookshelf-App"
     public static let redirectURI = "hoerbar://oauth"
 
