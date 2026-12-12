@@ -2,7 +2,7 @@ import Foundation
 import Security
 
 /// Storage for auth tokens. Production impl uses the macOS Keychain; tests use an in-memory mock.
-public protocol TokenStore {
+public protocol TokenStore: Sendable {
     func save(serverURL: URL, accessToken: String, refreshToken: String?) throws
     func load() throws -> StoredCredentials?
     func delete() throws

@@ -14,10 +14,10 @@ public actor ABSClientImpl: ABSClient {
     }
 
     /// Current access token, for raw/debug requests outside the typed API.
-    public var accessTokenSnapshot: String? { accessToken }
+    public func accessTokenSnapshot() async -> String? { accessToken }
 
     /// Replace stored tokens (used when restoring a session from the Keychain).
-    public func setTokens(access: String, refresh: String?) {
+    public func setTokens(access: String, refresh: String?) async {
         self.accessToken = access
         self.refreshToken = refresh
     }

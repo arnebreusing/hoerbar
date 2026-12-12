@@ -1,9 +1,7 @@
 import Foundation
 
 /// Protocol for the Audiobookshelf API client.
-public protocol ABSClient {
-    var serverURL: URL { get }
-
+public protocol ABSClient: Sendable {
     func getServerStatus() async throws -> ServerStatus
     func login(username: String, password: String) async throws -> LoginResponse
     func getMe() async throws -> ABSUser
@@ -13,7 +11,7 @@ public protocol ABSClient {
     func getItem(id: String) async throws -> ABSItem
     func startPlayback(itemId: String) async throws -> ABSPlaybackSession
     func refreshTokens() async throws -> TokenPair
-    func setTokens(access: String, refresh: String?)
+    func setTokens(access: String, refresh: String?) async
 }
 
 /// A fresh access/refresh token pair from `POST /auth/refresh`.
@@ -42,7 +40,7 @@ public struct LoginResponse: Codable, Sendable {
 
 /// Authenticated user from the ABS API.
 /// Verified: `accessToken` (JWT) and `refreshToken` are fields on the user object.
-public struct ABSUser: Codable, Sendable {
+public struct ABSUser: Codable, Sendable, Equatable {
     public let id: String
     public let username: String
     public let email: String?

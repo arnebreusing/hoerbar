@@ -16,13 +16,10 @@ actor MockTokenStore: TokenStore {
 // MARK: - Mock ABSClient
 
 actor MockABSClient: ABSClient {
-    let serverURL: URL
     var statusToReturn: ServerStatus?
     var loginResult: Result<LoginResponse, Error>?
     var meResult: Result<ABSUser, Error>?
     var setTokensCalledWith: (access: String, refresh: String?)?
-
-    init(serverURL: URL) { self.serverURL = serverURL }
 
     func getServerStatus() async throws -> ServerStatus {
         guard let s = statusToReturn else { throw ABSError.serverError(message: "no status") }
@@ -36,7 +33,7 @@ actor MockABSClient: ABSClient {
         guard let r = meResult else { throw ABSError.notAuthenticated }
         return try r.get()
     }
-    func setTokens(access: String, refresh: String?) {
+    func setTokens(access: String, refresh: String?) async {
         setTokensCalledWith = (access, refresh)
     }
     func getLibraries() async throws -> [ABSLibrary] { [] }

@@ -19,8 +19,9 @@ public final class AuthManager {
     private let clientFactory: (URL) -> any ABSClient
     private let tokenStore: TokenStore
     private var client: any ABSClient
+    private(set) var currentServerURL: URL
 
-    public var serverURL: URL { client.serverURL }
+    public var serverURL: URL { currentServerURL }
 
     public init(
         clientFactory: @escaping (URL) -> any ABSClient = { ABSClientImpl(serverURL: $0) },
@@ -29,6 +30,7 @@ public final class AuthManager {
     ) {
         self.clientFactory = clientFactory
         self.tokenStore = tokenStore
+        self.currentServerURL = initialServerURL
         self.client = clientFactory(initialServerURL)
     }
 
@@ -49,6 +51,7 @@ public final class AuthManager {
         do {
             let status = try await newClient.getServerStatus()
             client = newClient
+            currentServerURL = url
             state = .serverFound(status, serverURL: url)
         } catch {
             state = .failure(error.localizedDescription)
@@ -61,11 +64,11 @@ public final class AuthManager {
         do {
             let response = try await client.login(username: username, password: password)
             try? tokenStore.save(
-                serverURL: client.serverURL,
+                serverURL: currentServerURL,
                 accessToken: response.user.accessToken ?? "",
                 refreshToken: response.user.refreshToken
             )
-            state = .loggedIn(user: response.user, serverURL: client.serverURL)
+            state = .loggedIn(user: response.user, serverURL: currentServerURL)
         } catch {
             state = .failure(error.localizedDescription)
         }
@@ -78,10 +81,11 @@ public final class AuthManager {
             return
         }
         let newClient = clientFactory(creds.serverURL)
-        newClient.setTokens(access: creds.accessToken, refresh: creds.refreshToken)
+        await newClient.setTokens(access: creds.accessToken, refresh: creds.refreshToken)
         do {
             let me = try await newClient.getMe()
             client = newClient
+            currentServerURL = creds.serverURL
             state = .loggedIn(user: me, serverURL: creds.serverURL)
         } catch {
             try? tokenStore.delete()

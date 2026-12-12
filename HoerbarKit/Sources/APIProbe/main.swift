@@ -106,7 +106,7 @@ struct APIProbe {
                 print("  chapters: \(m?.chapters?.count ?? 0), audioTracks: \(m?.audioTracks?.count ?? 0)")
             } catch {
                 print("FAILED (typed): \(error)")
-                await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)")
+                await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/items/\(itemId)")
             }
 
             print("\n== POST /api/items/\(itemId)/play ==")
@@ -120,11 +120,11 @@ struct APIProbe {
                 }
             } catch {
                 print("FAILED (typed): \(error)")
-                await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)/play", method: "POST")
+                await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/items/\(itemId)/play", method: "POST")
             }
 
             print("\n== POST /api/items/\(itemId)/play (direct play, JSON body) ==")
-            await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot, path: "api/items/\(itemId)/play", method: "POST", body: ["forceDirectPlay": true, "mediaPlayer": "hoerbar"])
+            await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/items/\(itemId)/play", method: "POST", body: ["forceDirectPlay": true, "mediaPlayer": "hoerbar"])
         }
     }
 
