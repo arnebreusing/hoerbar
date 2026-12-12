@@ -3,6 +3,19 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
+### Known open issues (documented 2026-12-12 after reset to a3b1b83)
+- Resume: playback briefly shows the right position, then restarts at 0 — seeking a freshly
+  inserted AVPlayerItem while its status is .unknown is a no-op (needs seek-after-readyToPlay).
+- Chapter jump via chapter list does not seek (same root cause as resume).
+- Book covers render square-cropped in grids (should be 2:3); podcast covers 1:1 are fine.
+- Player bar floats but its vertical position was unstable across layout experiments
+  (ZStack/HStack); at a3b1b83 it sits at the window bottom.
+- Detail panel: static third column at a3b1b83 (preferred); floating overlay variant was
+  reverted — decide design before re-attempting.
+- Keychain prompt on every local build (ad-hoc signing) — see DECISIONS D13.
+- audiobooks.dev rate-limits/blocks (Crowdsec 403) after request bursts; use own server via
+  TestConfig.local.json for probes.
+
 - Phase 6 (podcasts) core done: podcast detail embeds episodes, play episode via /play/:episodeId
   (direct), episode progress (GET/PATCH /api/me/progress/:itemId/:episodeId), sanitized show
   notes. Subscription management TODO. CI green: 32/28+ tests.
