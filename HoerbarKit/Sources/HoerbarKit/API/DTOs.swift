@@ -71,8 +71,14 @@ public struct ABSSeries: Codable, Sendable, Identifiable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decode(String.self, forKey: .id)
+        id = (try? c.decode(String.self, forKey: .id)) ?? UUID().uuidString
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
     }
 }
 
@@ -104,8 +110,14 @@ public struct ABSAuthor: Codable, Sendable, Identifiable, Equatable {
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decode(String.self, forKey: .id)
+        id = (try? c.decode(String.self, forKey: .id)) ?? UUID().uuidString
         name = try c.decodeIfPresent(String.self, forKey: .name) ?? ""
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(name, forKey: .name)
     }
 }
 
