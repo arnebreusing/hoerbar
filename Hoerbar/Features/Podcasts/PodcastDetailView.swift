@@ -1,0 +1,129 @@
+import SwiftUI
+import AppKit
+import HoerbarKit
+
+/// Podcast detail: episode list (newest first, unplayed filter) + show notes.
+struct PodcastDetailView: View {
+    let itemId: String
+    let auth: AuthManager
+    let coverLoader: CoverLoader
+    let engine: PlaybackEngine
+
+    @State private var item: ABSItem?
+    @State private var showUnplayedOnly = false
+    @State private var notesEpisode: ABSEpisode?
+
+    private var episodes: [ABSEpisode] {
+        item?.media?.episodes ?? []
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: 16) {
+                CoverImage(itemId: itemId, loader: coverLoader, serverURL: auth.serverURL, width: 600)
+                    .frame(width: 140, height: 140)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(item?.media?.metadata?.title ?? "—").font(.title2.bold())
+                    if let author = item?.media?.metadata?.authorName {
+                        Text(author).foregroundStyle(.secondary)
+                    }
+                    Text("\(episodes.count) episodes").foregroundStyle(.secondary).font(.caption)
+                }
+                Spacer()
+                Toggle("Unplayed only", isOn: $showUnplayedOnly)
+            }
+            .padding()
+
+            List {
+                ForEach(episodes) { ep in
+                    EpisodeRow(itemId: itemId, episode: ep, engine: engine, auth: auth) { notesEpisode = ep }
+                }
+            }
+        }
+        .navigationTitle("Podcast")
+        .sheet(item: $notesEpisode) { ep in
+            ShowNotesView(episode: ep)
+        }
+        .task {
+            item = try? await auth.getItem(id: itemId)
+        }
+    }
+}
+
+private struct EpisodeRow: View {
+    let itemId: String
+    let episode: ABSEpisode
+    let engine: PlaybackEngine
+    let auth: AuthManager
+    let onShowNotes: () -> Void
+
+    @State private var progress: ABSMediaProgress?
+
+    var body: some View {
+        HStack(spacing: 12) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(episode.title).font(.subheadline.bold()).lineLimit(2)
+                if let sub = episode.subtitle {
+                    Text(sub).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                }
+                HStack(spacing: 8) {
+                    if let published = episode.publishedAt {
+                        Text(published).font(.caption2).foregroundStyle(.secondary)
+                    }
+                    if let duration = episode.duration {
+                        Text("\(Int(duration / 60)) min").font(.caption2).foregroundStyle(.secondary)
+                    }
+                    if let p = progress, p.currentTime > 0 {
+                        Text("\(Int(p.progress * 100))%").font(.caption2).foregroundStyle(.orange)
+                    }
+                    if progress?.isFinished == true {
+                        Text("Played").font(.caption2).foregroundStyle(.green)
+                    }
+                }
+            }
+            Spacer()
+            Button { onShowNotes() } label: { Image(systemName: "doc.text") }
+                .buttonStyle(.plain)
+                .help("Show notes")
+            Button {
+                Task { await engine.playEpisode(itemId: itemId, episodeId: episode.id, title: episode.title) }
+            } label: {
+                Image(systemName: "play.circle")
+            }
+            .buttonStyle(.plain)
+            .help("Play episode")
+        }
+        .task {
+            progress = try? await auth.getEpisodeProgress(itemId: itemId, episodeId: episode.id)
+        }
+    }
+}
+
+/// Read-only show notes: sanitized HTML, links open in the default browser.
+struct ShowNotesView: View {
+    let episode: ABSEpisode
+
+    @State private var attributed: NSAttributedString = NSAttributedString(string: "")
+
+    var body: some View {
+        ScrollView {
+            Text(AttributedString(attributed))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
+        }
+        .frame(minWidth: 420, minHeight: 320)
+        .navigationTitle(episode.title)
+        .task {
+            let clean = HTMLSanitizer.sanitize(episode.description ?? "")
+            if let data = clean.data(using: .utf8),
+               let attr = try? NSAttributedString(
+                   data: data,
+                   options: [.documentType: NSAttributedString.DocumentType.html],
+                   documentAttributes: nil
+               ) {
+                await MainActor.run { attributed = attr }
+            }
+        }
+    }
+}

@@ -122,6 +122,16 @@ public final class AuthManager {
         try await client.getItem(id: id)
     }
 
+    /// Episode progress for a podcast episode (nil on 404).
+    public func getEpisodeProgress(itemId: String, episodeId: String) async throws -> ABSMediaProgress? {
+        try await client.getEpisodeProgress(itemId: itemId, episodeId: episodeId)
+    }
+
+    /// Mark an episode played/unplayed.
+    public func setEpisodeFinished(itemId: String, episodeId: String, finished: Bool) async throws {
+        try await client.updateProgress(itemId: itemId, episodeId: episodeId, isFinished: finished, currentTime: nil)
+    }
+
     /// Playback engine bound to the current client/server.
     public func makePlaybackEngine() -> PlaybackEngine {
         PlaybackEngine(client: client, serverURL: currentServerURL)

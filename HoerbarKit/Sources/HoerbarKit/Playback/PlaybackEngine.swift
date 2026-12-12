@@ -55,7 +55,12 @@ public final class PlaybackEngine {
 
     /// Start (or resume) playback of an item via a direct-play session.
     public func play(itemId: String, title: String, startAt: Double = 0) async {
-        await loadSession(itemId: itemId, title: title, startAt: startAt, autoplay: true)
+        await loadSession(itemId: itemId, episodeId: nil, title: title, startAt: startAt, autoplay: true)
+    }
+
+    /// Play a podcast episode via `POST /api/items/:id/play/:episodeId` (direct play).
+    public func playEpisode(itemId: String, episodeId: String, title: String, startAt: Double = 0) async {
+        await loadSession(itemId: itemId, episodeId: episodeId, title: title, startAt: startAt, autoplay: true)
     }
 
     /// Load the last played item paused at the best-known position.
@@ -73,10 +78,10 @@ public final class PlaybackEngine {
         await loadSession(itemId: last.itemId, title: last.title, startAt: startAt, autoplay: false)
     }
 
-    private func loadSession(itemId: String, title: String, startAt: Double, autoplay: Bool) async {
+    private func loadSession(itemId: String, episodeId: String? = nil, title: String, startAt: Double, autoplay: Bool) async {
         state = .loading
         do {
-            let session = try await client.startPlaybackDirect(itemId: itemId)
+            let session = try await client.startPlaybackDirect(itemId: itemId, episodeId: episodeId)
             let tracks = session.audioTracks.enumerated().map { i, t in
                 Timeline.Track(
                     index: t.index,

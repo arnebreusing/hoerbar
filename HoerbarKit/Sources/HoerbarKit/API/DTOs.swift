@@ -14,6 +14,9 @@ public protocol ABSClient: Sendable {
     func syncSession(sessionId: String, currentTime: Double, timeListened: Double, duration: Double) async throws
     func closeSession(sessionId: String, currentTime: Double, timeListened: Double) async throws
     func getProgress(itemId: String) async throws -> ABSMediaProgress?
+    func getEpisodeProgress(itemId: String, episodeId: String) async throws -> ABSMediaProgress?
+    func updateProgress(itemId: String, episodeId: String?, isFinished: Bool?, currentTime: Double?) async throws
+    func startPlaybackDirect(itemId: String, episodeId: String?) async throws -> ABSPlaybackSession
     func refreshTokens() async throws -> TokenPair
     func setTokens(access: String, refresh: String?) async
     func setTokenRotationHandler(_ handler: (@Sendable (String, String?) async -> Void)?) async
@@ -379,15 +382,16 @@ public struct ABSItem: Codable, Sendable, Identifiable {
     }
 }
 
-/// Full media object with chapters, audio tracks, etc.
+/// Full media object with chapters, audio tracks, episodes (podcasts), etc.
 public struct ABSMediaFull: Codable, Sendable {
     public let metadata: ABSMediaMinified.ABSMetadata?
     public let chapters: [ABSChapter]?
     public let audioTracks: [ABSPlaybackTrack]?
     public let duration: Double?
+    public let episodes: [ABSEpisode]?
 
     enum CodingKeys: String, CodingKey {
-        case metadata, chapters, audioTracks, duration
+        case metadata, chapters, audioTracks, duration, episodes
     }
 
     public init(from decoder: Decoder) throws {
@@ -396,6 +400,69 @@ public struct ABSMediaFull: Codable, Sendable {
         chapters = try c.decodeIfPresent([ABSChapter].self, forKey: .chapters)
         audioTracks = try c.decodeIfPresent([ABSPlaybackTrack].self, forKey: .audioTracks)
         duration = try c.decodeIfPresent(Double.self, forKey: .duration)
+        episodes = try c.decodeIfPresent([ABSEpisode].self, forKey: .episodes)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encodeIfPresent(metadata, forKey: .metadata)
+        try c.encodeIfPresent(chapters, forKey: .chapters)
+        try c.encodeIfPresent(audioTracks, forKey: .audioTracks)
+        try c.encodeIfPresent(duration, forKey: .duration)
+        try c.encodeIfPresent(episodes, forKey: .episodes)
+    }
+}
+
+/// A podcast episode embedded in a podcast item's media.
+public struct ABSEpisode: Codable, Sendable, Identifiable, Equatable {
+    public let id: String
+    public let title: String
+    public let subtitle: String?
+    public let description: String?
+    public let duration: Double?
+    public let publishedAt: String?
+    public let audioFile: ABSEpisodeAudioFile?
+
+    public struct ABSEpisodeAudioFile: Codable, Sendable, Equatable {
+        public let id: String?
+        public let duration: Double?
+        public let mimeType: String?
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case id, title, subtitle, description, duration, publishedAt, audioFile
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = (try? c.decode(String.self, forKey: .id)) ?? UUID().uuidString
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        subtitle = try c.decodeIfPresent(String.self, forKey: .subtitle)
+        description = try c.decodeIfPresent(String.self, forKey: .description)
+        duration = try c.decodeIfPresent(Double.self, forKey: .duration)
+        publishedAt = try c.decodeIfPresent(String.self, forKey: .publishedAt)
+        audioFile = try c.decodeIfPresent(ABSEpisodeAudioFile.self, forKey: .audioFile)
+    }
+
+    public init(id: String, title: String, subtitle: String? = nil, description: String? = nil, duration: Double? = nil, publishedAt: String? = nil, audioFile: ABSEpisodeAudioFile? = nil) {
+        self.id = id
+        self.title = title
+        self.subtitle = subtitle
+        self.description = description
+        self.duration = duration
+        self.publishedAt = publishedAt
+        self.audioFile = audioFile
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encode(title, forKey: .title)
+        try c.encodeIfPresent(subtitle, forKey: .subtitle)
+        try c.encodeIfPresent(description, forKey: .description)
+        try c.encodeIfPresent(duration, forKey: .duration)
+        try c.encodeIfPresent(publishedAt, forKey: .publishedAt)
+        try c.encodeIfPresent(audioFile, forKey: .audioFile)
     }
 }
 

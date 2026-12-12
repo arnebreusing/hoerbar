@@ -82,7 +82,17 @@ struct AppShellView: View {
             }
         } detail: {
             if let selectedItemId {
-                ItemDetailView(itemId: selectedItemId, auth: auth, coverLoader: coverLoader, engine: playerEngine)
+                let isPodcast = selection.flatMap { sel in
+                    if case .library(let id) = sel {
+                        return libraryManager.libraries.first(where: { $0.id == id })?.mediaType == "podcast"
+                    }
+                    return false
+                } ?? false
+                if isPodcast {
+                    PodcastDetailView(itemId: selectedItemId, auth: auth, coverLoader: coverLoader, engine: playerEngine)
+                } else {
+                    ItemDetailView(itemId: selectedItemId, auth: auth, coverLoader: coverLoader, engine: playerEngine)
+                }
             } else {
                 Text("Select an item")
                     .foregroundStyle(.secondary)

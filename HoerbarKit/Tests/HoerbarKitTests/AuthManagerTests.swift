@@ -57,6 +57,9 @@ actor MockABSClient: ABSClient {
     func syncSession(sessionId: String, currentTime: Double, timeListened: Double, duration: Double) async throws {}
     func closeSession(sessionId: String, currentTime: Double, timeListened: Double) async throws {}
     func getProgress(itemId: String) async throws -> ABSMediaProgress? { nil }
+    func getEpisodeProgress(itemId: String, episodeId: String) async throws -> ABSMediaProgress? { nil }
+    func updateProgress(itemId: String, episodeId: String?, isFinished: Bool?, currentTime: Double?) async throws {}
+    func startPlaybackDirect(itemId: String, episodeId: String?) async throws -> ABSPlaybackSession { throw ABSError.serverError(message: "n/a") }
     func refreshTokens() async throws -> TokenPair { throw ABSError.notAuthenticated }
 }
 

@@ -189,9 +189,10 @@ public actor ABSClientImpl: ABSClient {
 
     /// Start a playback session with direct play (per-file tracks), preferred over HLS.
     /// Verified: `forceDirectPlay` is a POST body parameter, not a query param.
-    public func startPlaybackDirect(itemId: String) async throws -> ABSPlaybackSession {
+    public func startPlaybackDirect(itemId: String, episodeId: String? = nil) async throws -> ABSPlaybackSession {
+        let path = episodeId.map { "api/items/\(itemId)/play/\($0)" } ?? "api/items/\(itemId)/play"
         let (data, http) = try await request(
-            path: "api/items/\(itemId)/play",
+            path: path,
             method: "POST",
             body: ["forceDirectPlay": true, "mediaPlayer": "hoerbar"]
         )
@@ -213,6 +214,28 @@ public actor ABSClientImpl: ABSClient {
         } catch {
             throw ABSError.decoding(error)
         }
+    }
+
+    /// Current user's progress for an episode: `GET /api/me/progress/:itemId/:episodeId` (404 → nil).
+    public func getEpisodeProgress(itemId: String, episodeId: String) async throws -> ABSMediaProgress? {
+        let (data, http) = try await request(path: "api/me/progress/\(itemId)/\(episodeId)")
+        if http.statusCode == 404 { return nil }
+        try checkStatus(http)
+        do {
+            return try JSONDecoder().decode(ABSMediaProgress.self, from: data)
+        } catch {
+            throw ABSError.decoding(error)
+        }
+    }
+
+    /// Update progress (e.g. mark finished): `PATCH /api/me/progress/:itemId[/:episodeId]`.
+    public func updateProgress(itemId: String, episodeId: String?, isFinished: Bool?, currentTime: Double?) async throws {
+        let path = episodeId.map { "api/me/progress/\(itemId)/\($0)" } ?? "api/me/progress/\(itemId)"
+        var body: [String: Any] = [:]
+        if let isFinished { body["isFinished"] = isFinished }
+        if let currentTime { body["currentTime"] = currentTime }
+        let (_, http) = try await request(path: path, method: "PATCH", body: body)
+        try checkStatus(http)
     }
 
     /// Periodic progress sync. Body: `{ currentTime, timeListened, duration }`.
