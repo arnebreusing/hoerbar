@@ -82,12 +82,7 @@ struct AppShellView: View {
             }
         } detail: {
             if let selectedItemId {
-                let isPodcast = selection.flatMap { sel in
-                    if case .library(let id) = sel {
-                        return libraryManager.libraries.first(where: { $0.id == id })?.mediaType == "podcast"
-                    }
-                    return false
-                } ?? false
+                let isPodcast = libraryManager.mediaType(of: selectedItemId) == "podcast"
                 if isPodcast {
                     PodcastDetailView(itemId: selectedItemId, auth: auth, coverLoader: coverLoader, engine: playerEngine)
                 } else {

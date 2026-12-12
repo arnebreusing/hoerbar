@@ -64,6 +64,20 @@ public final class LibraryManager {
 
     public var hasMoreItems: Bool { items.count < itemsTotal }
 
+    /// Media type of a known item (library grid, home shelves, search results).
+    /// Used to pick the right detail view (book vs podcast) regardless of where the item was tapped.
+    public func mediaType(of itemId: String) -> String? {
+        if let m = items.first(where: { $0.id == itemId })?.mediaType { return m }
+        for shelf in homeShelves {
+            if let m = shelf.entities.first(where: { $0.id == itemId })?.mediaType { return m }
+        }
+        if let r = searchResults {
+            if r.podcast.contains(where: { $0.id == itemId }) { return "podcast" }
+            if r.book.contains(where: { $0.id == itemId }) { return "book" }
+        }
+        return nil
+    }
+
     public func search(_ query: String) async {
         guard let id = selectedLibraryId, !query.isEmpty else {
             searchResults = nil
