@@ -13,6 +13,7 @@ public protocol ABSClient: Sendable {
     func startPlaybackDirect(itemId: String) async throws -> ABSPlaybackSession
     func syncSession(sessionId: String, currentTime: Double, timeListened: Double, duration: Double) async throws
     func closeSession(sessionId: String, currentTime: Double, timeListened: Double) async throws
+    func getProgress(itemId: String) async throws -> ABSMediaProgress?
     func refreshTokens() async throws -> TokenPair
     func setTokens(access: String, refresh: String?) async
     func setTokenRotationHandler(_ handler: (@Sendable (String, String?) async -> Void)?) async
@@ -21,6 +22,42 @@ public protocol ABSClient: Sendable {
     func getSeries(libraryId: String, limit: Int) async throws -> ABSSeriesPage
     func getAuthors(libraryId: String, limit: Int) async throws -> ABSAuthorPage
     func accessTokenSnapshot() async -> String?
+}
+
+/// Media progress for the current user: `GET /api/me/progress/:itemId` (404 if none).
+public struct ABSMediaProgress: Codable, Sendable, Equatable {
+    public let id: String?
+    public let libraryItemId: String?
+    public let duration: Double
+    public let progress: Double
+    public let currentTime: Double
+    public let isFinished: Bool
+    public let lastUpdate: Int64?
+
+    enum CodingKeys: String, CodingKey {
+        case id, libraryItemId, duration, progress, currentTime, isFinished, lastUpdate
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id)
+        libraryItemId = try c.decodeIfPresent(String.self, forKey: .libraryItemId)
+        duration = try c.decodeIfPresent(Double.self, forKey: .duration) ?? 0
+        progress = try c.decodeIfPresent(Double.self, forKey: .progress) ?? 0
+        currentTime = try c.decodeIfPresent(Double.self, forKey: .currentTime) ?? 0
+        isFinished = try c.decodeIfPresent(Bool.self, forKey: .isFinished) ?? false
+        lastUpdate = try c.decodeIfPresent(Int64.self, forKey: .lastUpdate)
+    }
+
+    public init(id: String?, libraryItemId: String?, duration: Double, progress: Double, currentTime: Double, isFinished: Bool, lastUpdate: Int64?) {
+        self.id = id
+        self.libraryItemId = libraryItemId
+        self.duration = duration
+        self.progress = progress
+        self.currentTime = currentTime
+        self.isFinished = isFinished
+        self.lastUpdate = lastUpdate
+    }
 }
 
 /// A fresh access/refresh token pair from `POST /auth/refresh`.

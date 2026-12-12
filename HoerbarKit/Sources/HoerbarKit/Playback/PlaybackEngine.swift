@@ -34,6 +34,7 @@ public final class PlaybackEngine {
 
     private let client: any ABSClient
     private let serverURL: URL
+    private let lastPlayedStore: LastPlayedStore
     private var player: AVQueuePlayer?
     private var timeObserver: Any?
     private var syncTask: Task<Void, Never>?
@@ -41,15 +42,35 @@ public final class PlaybackEngine {
     private var lastSyncWallTime: Date?
     private var unsyncedListened: Double = 0
 
-    public init(client: any ABSClient, serverURL: URL) {
+    public init(client: any ABSClient, serverURL: URL, lastPlayedStore: LastPlayedStore = LastPlayedStore()) {
         self.client = client
         self.serverURL = serverURL
+        self.lastPlayedStore = lastPlayedStore
     }
 
     // MARK: - Transport
 
     /// Start (or resume) playback of an item via a direct-play session.
     public func play(itemId: String, title: String, startAt: Double = 0) async {
+        await loadSession(itemId: itemId, title: title, startAt: startAt, autoplay: true)
+    }
+
+    /// Load the last played item paused at the best-known position.
+    /// Server progress wins unless the local state is newer (per CONCEPT §6.2).
+    public func restoreLastPlayed() async {
+        guard let last = await lastPlayedStore.load() else { return }
+        let serverProgress = try? await client.getProgress(itemId: last.itemId)
+        var startAt = last.position
+        if let sp = serverProgress, !sp.isFinished {
+            let serverDate = Date(timeIntervalSince1970: Double(sp.lastUpdate ?? 0) / 1000)
+            if serverDate > last.savedAt {
+                startAt = sp.currentTime
+            }
+        }
+        await loadSession(itemId: last.itemId, title: last.title, startAt: startAt, autoplay: false)
+    }
+
+    private func loadSession(itemId: String, title: String, startAt: Double, autoplay: Bool) async {
         state = .loading
         do {
             let session = try await client.startPlaybackDirect(itemId: itemId)
@@ -77,10 +98,14 @@ public final class PlaybackEngine {
             observeTime()
             loadTracks(from: 0)
             seek(toGlobal: startAt)
-            queue.play()
             applySpeed()
-            state = .playing
-            startSyncLoop()
+            if autoplay {
+                queue.play()
+                state = .playing
+                startSyncLoop()
+            } else {
+                state = .paused
+            }
         } catch {
             state = .failed(error.localizedDescription)
         }
@@ -221,6 +246,8 @@ public final class PlaybackEngine {
         let current = currentTime
         let listened = unsyncedListened
         let total = duration
+        let item = itemId
+        let title = itemTitle
         Task {
             do {
                 try await client.syncSession(
@@ -232,6 +259,14 @@ public final class PlaybackEngine {
                 await MainActor.run { self.unsyncedListened = 0 }
             } catch {
                 // keep unsyncedListened for the next retry
+            }
+            if let item {
+                await lastPlayedStore.save(LastPlayed(
+                    itemId: item,
+                    title: title,
+                    position: current,
+                    savedAt: Date()
+                ))
             }
         }
     }

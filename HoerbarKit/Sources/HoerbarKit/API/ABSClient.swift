@@ -203,6 +203,18 @@ public actor ABSClientImpl: ABSClient {
         }
     }
 
+    /// Current user's progress for an item. Returns nil on 404 (no progress yet).
+    public func getProgress(itemId: String) async throws -> ABSMediaProgress? {
+        let (data, http) = try await request(path: "api/me/progress/\(itemId)")
+        if http.statusCode == 404 { return nil }
+        try checkStatus(http)
+        do {
+            return try JSONDecoder().decode(ABSMediaProgress.self, from: data)
+        } catch {
+            throw ABSError.decoding(error)
+        }
+    }
+
     /// Periodic progress sync. Body: `{ currentTime, timeListened, duration }`.
     public func syncSession(sessionId: String, currentTime: Double, timeListened: Double, duration: Double) async throws {
         let (_, http) = try await request(

@@ -55,6 +55,7 @@ struct AppShellView: View {
             .task {
                 await libraryManager.loadLibraries()
                 await libraryManager.loadHome()
+                await playerEngine.restoreLastPlayed()
             }
         } content: {
             Group {
