@@ -114,15 +114,15 @@ struct AuthManagerTests {
 struct KeychainTokenStoreTests {
     @Test func saveLoadDeleteRoundtrip() async throws {
         let store = KeychainTokenStore()
-        try? store.delete()
+        try? await store.delete()
         let url = URL(string: "https://test.example.com")!
-        try store.save(serverURL: url, accessToken: "access-123", refreshToken: "refresh-456")
-        let loaded = try store.load()
+        try await store.save(serverURL: url, accessToken: "access-123", refreshToken: "refresh-456")
+        let loaded = try await store.load()
         #expect(loaded?.serverURL == url)
         #expect(loaded?.accessToken == "access-123")
         #expect(loaded?.refreshToken == "refresh-456")
-        try store.delete()
-        #expect(try store.load() == nil)
+        try await store.delete()
+        #expect(try await store.load() == nil)
     }
 }
 #endif
