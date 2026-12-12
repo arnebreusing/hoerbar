@@ -262,12 +262,18 @@ public struct ABSItemMinified: Codable, Sendable, Identifiable {
     public let media: ABSMediaMinified?
 
     enum CodingKeys: String, CodingKey {
-        case id, mediaType, media
+        case id, libraryItemId, mediaType, media
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        id = try c.decode(String.self, forKey: .id)
+        if let id = try? c.decode(String.self, forKey: .id) {
+            self.id = id
+        } else if let lii = try? c.decode(String.self, forKey: .libraryItemId) {
+            self.id = lii
+        } else {
+            self.id = UUID().uuidString
+        }
         mediaType = try c.decodeIfPresent(String.self, forKey: .mediaType)
         media = try c.decodeIfPresent(ABSMediaMinified.self, forKey: .media)
     }
@@ -296,7 +302,7 @@ public struct ABSItem: Codable, Sendable, Identifiable {
     public let media: ABSMediaFull?
 
     enum CodingKeys: String, CodingKey {
-        case id, mediaType, media
+        case id, libraryItemId, mediaType, media
     }
 
     public init(from decoder: Decoder) throws {
