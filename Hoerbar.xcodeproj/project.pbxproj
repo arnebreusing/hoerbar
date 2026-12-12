@@ -43,8 +43,6 @@
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
-/* Begin PBXFileSystemSynchronizedRootGroup section */
-
 /* Begin PBXFrameworksBuildPhase section */
 		BB0000000000000000000030 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
