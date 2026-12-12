@@ -3,9 +3,9 @@ import Security
 
 /// Storage for auth tokens. Production impl uses the macOS Keychain; tests use an in-memory mock.
 public protocol TokenStore: Sendable {
-    func save(serverURL: URL, accessToken: String, refreshToken: String?) throws
-    func load() throws -> StoredCredentials?
-    func delete() throws
+    func save(serverURL: URL, accessToken: String, refreshToken: String?) async throws
+    func load() async throws -> StoredCredentials?
+    func delete() async throws
 }
 
 public struct StoredCredentials: Sendable, Equatable {
@@ -15,12 +15,14 @@ public struct StoredCredentials: Sendable, Equatable {
 }
 
 /// Keychain-backed `TokenStore`. Stores one credential set under a fixed service name.
-public actor KeychainTokenStore: TokenStore {
-    private nonisolated static let service = "com.arnebreusing.hoerbar.tokens"
+/// Keychain APIs are thread-safe; a lock guards nothing mutable here, so a plain
+/// Sendable class suffices (avoids actor-conformance isolation issues in Swift 6).
+public final class KeychainTokenStore: TokenStore, @unchecked Sendable {
+    private static let service = "com.arnebreusing.hoerbar.tokens"
 
     public init() {}
 
-    public func save(serverURL: URL, accessToken: String, refreshToken: String?) throws {
+    public func save(serverURL: URL, accessToken: String, refreshToken: String?) async throws {
         let account = "abs-session"
         let data = try JSONEncoder().encode(CredentialPayload(
             serverURL: serverURL.absoluteString,
@@ -44,7 +46,7 @@ public actor KeychainTokenStore: TokenStore {
         }
     }
 
-    public func load() throws -> StoredCredentials? {
+    public func load() async throws -> StoredCredentials? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: Self.service,
@@ -67,7 +69,7 @@ public actor KeychainTokenStore: TokenStore {
         )
     }
 
-    public func delete() throws {
+    public func delete() async throws {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: Self.service,

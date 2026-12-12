@@ -6,11 +6,11 @@ import Foundation
 
 actor MockTokenStore: TokenStore {
     var stored: StoredCredentials?
-    func save(serverURL: URL, accessToken: String, refreshToken: String?) throws {
+    func save(serverURL: URL, accessToken: String, refreshToken: String?) async throws {
         stored = StoredCredentials(serverURL: serverURL, accessToken: accessToken, refreshToken: refreshToken)
     }
-    func load() throws -> StoredCredentials? { stored }
-    func delete() throws { stored = nil }
+    func load() async throws -> StoredCredentials? { stored }
+    func delete() async throws { stored = nil }
 }
 
 // MARK: - Mock ABSClient
