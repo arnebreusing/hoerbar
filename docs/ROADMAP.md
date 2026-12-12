@@ -3,10 +3,9 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Phase 4 done: Now Playing (Control Center, cover+chapter+position+rate), remote commands
-  (media keys/AirPods/Control Center: play/pause, ±15/30s, chapters, scrub), Dock menu,
-  menu commands + shortcuts (Space, ←/→, ⌘←/⌘→, ⌘↑/⌘↓ speed). Resume on launch was Phase 3.
-  CI green: 28/28 tests. Next: Phase 5 — series (continue series, next-in-series).
+- Phase 4 done: Now Playing, media keys, Dock menu, shortcuts. CI green: 28/28 tests.
+  Phase 5 (series) SKIPPED for now per maintainer decision — revisit before 1.0.
+  Next: Phase 6 — podcasts.
 
 ---
 
@@ -69,6 +68,7 @@ One phase may take several sessions; one session should not span more than one p
 - [ ] ☐ Test: control playback only via media keys, AirPods and Dock menu (manual via CI artifact)
 
 ## Phase 5 — Series
+_Skipped for now (maintainer decision, 2026-12-12). Revisit before 1.0._
 - [ ] "Continue series" shelf on Home
 - [ ] Series detail with reading order and progress per book
 - [ ] When a book finishes: mark finished, offer "next in series" (or play it automatically,
