@@ -10,7 +10,6 @@ public protocol ABSClient: Sendable {
     func getLibraryItems(libraryId: String, limit: Int) async throws -> ABSLibraryItemsPage
     func getItem(id: String) async throws -> ABSItem
     func startPlayback(itemId: String) async throws -> ABSPlaybackSession
-    func startPlaybackDirect(itemId: String) async throws -> ABSPlaybackSession
     func syncSession(sessionId: String, currentTime: Double, timeListened: Double, duration: Double) async throws
     func closeSession(sessionId: String, currentTime: Double, timeListened: Double) async throws
     func getProgress(itemId: String) async throws -> ABSMediaProgress?
