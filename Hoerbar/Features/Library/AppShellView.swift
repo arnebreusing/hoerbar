@@ -56,18 +56,6 @@ struct AppShellView: View {
                     Label("Series", systemImage: "list.bullet").tag(SidebarItem.series)
                     Label("Authors", systemImage: "person").tag(SidebarItem.authors)
                 }
-                Section {
-                    Button(role: .destructive) {
-                        Task {
-                            await playerEngine.stop()
-                            PlayerAccess.engine = nil
-                            await LastPlayedStore().clear()
-                            await auth.logout()
-                        }
-                    } label: {
-                        Label(String(localized: "app.logout"), systemImage: "rectangle.portrait.and.arrow.right")
-                    }
-                }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 220)
             .task {
@@ -110,10 +98,27 @@ struct AppShellView: View {
                     .foregroundStyle(.secondary)
             }
         }
+        .toolbar {
+            ToolbarItem(placement: .automatic) {
+                Button {
+                    Task { await logout() }
+                } label: {
+                    Image(systemName: "rectangle.portrait.and.arrow.right")
+                }
+                .help(String(localized: "app.logout"))
+            }
+        }
         if playerEngine.itemId != nil {
             Divider()
             PlayerBarView(engine: playerEngine, coverLoader: coverLoader, serverURL: auth.serverURL)
         }
         }
+    }
+
+    private func logout() async {
+        await playerEngine.stop()
+        PlayerAccess.engine = nil
+        await LastPlayedStore().clear()
+        await auth.logout()
     }
 }
