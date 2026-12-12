@@ -1,0 +1,85 @@
+import SwiftUI
+import HoerbarKit
+
+struct OnboardingView: View {
+    @Bindable var auth: AuthManager
+
+    @State private var serverInput = "https://audiobooks.dev"
+    @State private var username = "demo"
+    @State private var password = ""
+    @State private var showPassword = false
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Image(systemName: "waveform")
+                .font(.system(size: 56))
+                .foregroundStyle(.tint)
+            Text("Hørbar")
+                .font(.largeTitle.bold())
+
+            switch auth.state {
+            case .idle, .checkingServer, .failure:
+                serverSection
+            case .serverFound(let status, let url):
+                serverSection
+                loginSection
+                Text("Server: \(url.absoluteString) — ABS \(status.serverVersion), auth: \(status.authMethods.joined(separator: ", "))")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            case .loggingIn, .loggedIn:
+                ProgressView()
+            }
+
+            if case .failure(let message) = auth.state {
+                Text(message)
+                    .foregroundStyle(.red)
+                    .font(.caption)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .padding(32)
+        .frame(minWidth: 480, minHeight: 360)
+    }
+
+    private var serverSection: some View {
+        VStack(spacing: 12) {
+            TextField("Server URL", text: $serverInput)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 320)
+            Button(auth.state == .checkingServer ? "Checking…" : "Connect") {
+                Task { await auth.checkServer(serverInput) }
+            }
+            .disabled(auth.state == .checkingServer || serverInput.isEmpty)
+            .keyboardShortcut(.defaultAction)
+        }
+    }
+
+    private var loginSection: some View {
+        VStack(spacing: 12) {
+            TextField("Username", text: $username)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 320)
+            HStack {
+                if showPassword {
+                    TextField("Password", text: $password)
+                } else {
+                    SecureField("Password", text: $password)
+                }
+                Button { showPassword.toggle() } label: {
+                    Image(systemName: showPassword ? "eye.slash" : "eye")
+                }
+                .buttonStyle(.plain)
+            }
+            .frame(width: 320)
+            Button(auth.state == .loggingIn ? "Logging in…" : "Log in") {
+                Task { await auth.login(username: username, password: password) }
+            }
+            .disabled(auth.state == .loggingIn || username.isEmpty || password.isEmpty)
+            .keyboardShortcut(.defaultAction)
+        }
+    }
+}
+
+#Preview {
+    OnboardingView(auth: AuthManager())
+}

@@ -1,0 +1,96 @@
+import Foundation
+
+/// Authentication state machine for the app.
+@MainActor
+@Observable
+public final class AuthManager {
+    public enum State: Equatable {
+        case idle
+        case checkingServer
+        case serverFound(ServerStatus, serverURL: URL)
+        case loggingIn
+        case loggedIn(user: ABSUser, serverURL: URL)
+        case failure(String)
+    }
+
+    public private(set) var state: State = .idle
+
+    /// Factory so tests can inject a mock client per server URL.
+    private let clientFactory: @Sendable (URL) -> any ABSClient
+    private let tokenStore: TokenStore
+    private var client: any ABSClient
+
+    public var serverURL: URL { client.serverURL }
+
+    public init(
+        clientFactory: @Sendable @escaping (URL) -> any ABSClient = { ABSClientImpl(serverURL: $0) },
+        tokenStore: TokenStore = KeychainTokenStore(),
+        initialServerURL: URL = URL(string: "https://audiobooks.dev")!
+    ) {
+        self.clientFactory = clientFactory
+        self.tokenStore = tokenStore
+        self.client = clientFactory(initialServerURL)
+    }
+
+    /// Normalize a user-entered server URL and check `/status`.
+    public func checkServer(_ input: String) async {
+        state = .checkingServer
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard var components = URLComponents(string: trimmed), let host = components.host else {
+            state = .failure("Invalid URL.")
+            return
+        }
+        if components.scheme == nil { components.scheme = "https" }
+        guard let url = components.url else {
+            state = .failure("Invalid URL.")
+            return
+        }
+        let newClient = clientFactory(url)
+        do {
+            let status = try await newClient.getServerStatus()
+            client = newClient
+            state = .serverFound(status, serverURL: url)
+        } catch {
+            state = .failure(error.localizedDescription)
+        }
+    }
+
+    /// Password login against the currently selected server.
+    public func login(username: String, password: String) async {
+        state = .loggingIn
+        do {
+            let response = try await client.login(username: username, password: password)
+            try? tokenStore.save(
+                serverURL: client.serverURL,
+                accessToken: response.user.accessToken ?? "",
+                refreshToken: response.user.refreshToken
+            )
+            state = .loggedIn(user: response.user, serverURL: client.serverURL)
+        } catch {
+            state = .failure(error.localizedDescription)
+        }
+    }
+
+    /// Restore a saved session from the token store (called on app launch).
+    public func restoreSession() async {
+        guard let creds = try? tokenStore.load() else {
+            state = .idle
+            return
+        }
+        let newClient = clientFactory(creds.serverURL)
+        newClient.setTokens(access: creds.accessToken, refresh: creds.refreshToken)
+        do {
+            let me = try await newClient.getMe()
+            client = newClient
+            state = .loggedIn(user: me, serverURL: creds.serverURL)
+        } catch {
+            try? tokenStore.delete()
+            state = .idle
+        }
+    }
+
+    public func logout() async {
+        try? tokenStore.delete()
+        state = .idle
+    }
+}

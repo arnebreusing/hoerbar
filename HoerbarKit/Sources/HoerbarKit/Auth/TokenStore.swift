@@ -1,0 +1,87 @@
+import Foundation
+import Security
+
+/// Storage for auth tokens. Production impl uses the macOS Keychain; tests use an in-memory mock.
+public protocol TokenStore: Sendable {
+    func save(serverURL: URL, accessToken: String, refreshToken: String?) throws
+    func load() throws -> StoredCredentials?
+    func delete() throws
+}
+
+public struct StoredCredentials: Sendable, Equatable {
+    public let serverURL: URL
+    public let accessToken: String
+    public let refreshToken: String?
+}
+
+/// Keychain-backed `TokenStore`. Stores one credential set under a fixed service name.
+public actor KeychainTokenStore: TokenStore {
+    private static let service = "com.arnebreusing.hoerbar.tokens"
+
+    public init() {}
+
+    public func save(serverURL: URL, accessToken: String, refreshToken: String?) throws {
+        let account = "abs-session"
+        let data = try JSONEncoder().encode(CredentialPayload(
+            serverURL: serverURL.absoluteString,
+            accessToken: accessToken,
+            refreshToken: refreshToken
+        ))
+
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: account
+        ]
+        SecItemDelete(query as CFDictionary)
+
+        var item = query
+        item[kSecValueData as String] = data
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        let status = SecItemAdd(item as CFDictionary, nil)
+        guard status == errSecSuccess else {
+            throw ABSError.serverError(message: "Keychain write failed (OSStatus \(status))")
+        }
+    }
+
+    public func load() throws -> StoredCredentials? {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: "abs-session",
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne
+        ]
+        var result: AnyObject?
+        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        guard status != errSecItemNotFound else { return nil }
+        guard status == errSecSuccess, let data = result as? Data else {
+            throw ABSError.serverError(message: "Keychain read failed (OSStatus \(status))")
+        }
+        let payload = try JSONDecoder().decode(CredentialPayload.self, from: data)
+        guard let url = URL(string: payload.serverURL) else { return nil }
+        return StoredCredentials(
+            serverURL: url,
+            accessToken: payload.accessToken,
+            refreshToken: payload.refreshToken
+        )
+    }
+
+    public func delete() throws {
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: Self.service,
+            kSecAttrAccount as String: "abs-session"
+        ]
+        let status = SecItemDelete(query as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else {
+            throw ABSError.serverError(message: "Keychain delete failed (OSStatus \(status))")
+        }
+    }
+
+    private struct CredentialPayload: Codable {
+        let serverURL: String
+        let accessToken: String
+        let refreshToken: String?
+    }
+}

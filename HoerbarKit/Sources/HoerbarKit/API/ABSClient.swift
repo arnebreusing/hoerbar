@@ -16,6 +16,12 @@ public actor ABSClientImpl: ABSClient {
     /// Current access token, for raw/debug requests outside the typed API.
     public var accessTokenSnapshot: String? { accessToken }
 
+    /// Replace stored tokens (used when restoring a session from the Keychain).
+    public func setTokens(access: String, refresh: String?) {
+        self.accessToken = access
+        self.refreshToken = refresh
+    }
+
     // MARK: - Private helpers
 
     private func request(
@@ -143,6 +149,35 @@ public actor ABSClientImpl: ABSClient {
         try checkStatus(http)
         do {
             return try JSONDecoder().decode(ABSPlaybackSession.self, from: data)
+        } catch {
+            throw ABSError.decodingError(underlying: error.localizedDescription)
+        }
+    }
+
+    /// Exchange the refresh token for a new token pair via `POST /auth/refresh`.
+    /// Verified: refresh tokens are only valid on this endpoint (ABS ≥ 2.26, CVE-2026-73085 fixed in 2.36).
+    public func refreshTokens() async throws -> TokenPair {
+        guard let refresh = refreshToken else {
+            throw ABSError.notAuthenticated
+        }
+        var req = URLRequest(url: serverURL.appendingPathComponent("auth/refresh"))
+        req.httpMethod = "POST"
+        req.setValue("Bearer \(refresh)", forHTTPHeaderField: "Authorization")
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = Data("{}".utf8)
+
+        let (data, response) = try await session.data(for: req)
+        guard let http = response as? HTTPURLResponse else {
+            throw ABSError.networkError(underlying: "No HTTP response")
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            throw ABSError.notAuthenticated
+        }
+        do {
+            let pair = try JSONDecoder().decode(TokenPair.self, from: data)
+            self.accessToken = pair.accessToken
+            if let r = pair.refreshToken { self.refreshToken = r }
+            return pair
         } catch {
             throw ABSError.decodingError(underlying: error.localizedDescription)
         }

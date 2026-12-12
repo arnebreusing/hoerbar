@@ -12,6 +12,14 @@ public protocol ABSClient: Sendable {
     func getLibraryItems(libraryId: String, limit: Int) async throws -> ABSLibraryItemsPage
     func getItem(id: String) async throws -> ABSItem
     func startPlayback(itemId: String) async throws -> ABSPlaybackSession
+    func refreshTokens() async throws -> TokenPair
+    func setTokens(access: String, refresh: String?)
+}
+
+/// A fresh access/refresh token pair from `POST /auth/refresh`.
+public struct TokenPair: Codable, Sendable, Equatable {
+    public let accessToken: String
+    public let refreshToken: String?
 }
 
 /// Server status response from `GET /status`.
@@ -44,6 +52,15 @@ public struct ABSUser: Codable, Sendable {
 
     enum CodingKeys: String, CodingKey {
         case id, username, email, type, accessToken, refreshToken
+    }
+
+    public init(id: String, username: String, email: String?, type: String, accessToken: String?, refreshToken: String?) {
+        self.id = id
+        self.username = username
+        self.email = email
+        self.type = type
+        self.accessToken = accessToken
+        self.refreshToken = refreshToken
     }
 
     public init(from decoder: Decoder) throws {
