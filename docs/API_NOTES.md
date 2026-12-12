@@ -131,7 +131,24 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
   saved position is newer.
 
 ## Podcasts
-_tbd_
+
+### Podcast items
+- Podcasts are library items with `mediaType: "podcast"`. `GET /api/items/:id` for a podcast
+  embeds `media.episodes` directly (no separate episodes endpoint needed on 2.38.0).
+- Episode shape: `{ "id", "title", "subtitle", "description" (HTML show notes), "duration",
+  "publishedAt", "audioFile": { "id", "duration", "mimeType" } }`.
+- Show notes `description` is HTML — sanitize before rendering (strip script/style,
+  on* handlers, javascript: URLs).
+
+### `POST /api/items/:id/play/:episodeId`
+- Same as book play, plus episodeId in path. Direct-play body works here too.
+
+### `GET /api/me/progress/:itemId/:episodeId`
+- Episode progress, same shape as item progress (404 if none).
+
+### `PATCH /api/me/progress/:itemId[/:episodeId]`
+- Body e.g. `{ "isFinished": true }` or `{ "currentTime": 123.4 }` to mark played/unplayed
+  or set position.
 
 ## Surprises / version differences
 - ABS ≥ 2.18.0: web client under `/audiobookshelf`, API still at root paths.

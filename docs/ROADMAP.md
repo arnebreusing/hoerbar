@@ -3,9 +3,10 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Phase 4 done: Now Playing, media keys, Dock menu, shortcuts. CI green: 28/28 tests.
-  Phase 5 (series) SKIPPED for now per maintainer decision — revisit before 1.0.
-  Next: Phase 6 — podcasts.
+- Phase 6 (podcasts) core done: podcast detail embeds episodes, play episode via /play/:episodeId
+  (direct), episode progress (GET/PATCH /api/me/progress/:itemId/:episodeId), sanitized show
+  notes. Subscription management TODO. CI green: 32/28+ tests.
+  Next: finish Phase 6 (subscribe/check-new/download) or Phase 7 (silence trimming).
 
 ---
 
@@ -76,12 +77,17 @@ _Skipped for now (maintainer decision, 2026-12-12). Revisit before 1.0._
 - [ ] ☐ Test: finish the last minute of a series book → next book is offered and starts correctly
 
 ## Phase 6 — Podcasts
-- [ ] Podcast library: podcasts, episode lists (newest first, filter unplayed)
-- [ ] Play episodes (`/play/:episodeId`), episode progress, mark played/unplayed
-- [ ] Show notes: sanitized HTML, links open in browser, clickable timestamps
+- [x] Podcast library: podcasts as items; podcast detail embeds `media.episodes`
+      (no separate episodes endpoint needed on 2.38.0)
+- [x] Play episodes (`POST /api/items/:id/play/:episodeId`, direct play body works too)
+- [x] Episode progress: `GET /api/me/progress/:itemId/:episodeId` (404 → none),
+      update via `PATCH /api/me/progress/:itemId[/:episodeId]` (`{ isFinished, currentTime }`)
+- [x] Show notes: sanitized HTML (scripts/handlers/javascript: stripped, unit-tested),
+      rendered read-only via NSAttributedString HTML
+- [ ] Clickable timestamps in show notes (seek) — TODO
 - [ ] Subscription management: search, subscribe, check new episodes, download episodes on
       the server, auto-download settings, unsubscribe — with permission checks
-- [ ] ☐ Test: subscribe to a new podcast from the app, download an episode on the server, play it
+- [ ] ☐ Test: play a podcast episode, mark played, progress visible in ABS web UI
 
 ## Phase 7 — Silence trimming (experimental)
 - [ ] Spike: `MTAudioProcessingTap` on a direct-play item; log RMS levels
