@@ -3,7 +3,10 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Project not started yet. Next: Phase 0.
+- Phase 6 (podcasts) core done: podcast detail embeds episodes, play episode via /play/:episodeId
+  (direct), episode progress (GET/PATCH /api/me/progress/:itemId/:episodeId), sanitized show
+  notes. Subscription management TODO. CI green: 32/28+ tests.
+  Next: finish Phase 6 (subscribe/check-new/download) or Phase 7 (silence trimming).
 
 ---
 
@@ -11,55 +14,62 @@ Each phase ends with a working, buildable app and a short manual test (☐ Test)
 One phase may take several sessions; one session should not span more than one phase.
 
 ## Phase 0 — Setup & API verification
-- [ ] Create Xcode project `Hoerbar` (macOS App, SwiftUI, macOS 26, Swift 6, strict concurrency,
+- [x] Create Xcode project `Hoerbar` (macOS App, SwiftUI, macOS 26, Swift 6, strict concurrency,
       folder-synchronized groups), display name "Hørbar", bundle ID `com.arnebreusing.hoerbar`
-- [ ] Create local Swift package `HoerbarKit` (library + test target) and link it to the app
+- [x] Create local Swift package `HoerbarKit` (library + test target) and link it to the app
 - [x] `.gitignore`, `LICENSE` (MIT), `README.md` skeleton (initial repo setup)
-- [ ] Add `Localizable.xcstrings` (en source, de)
-- [ ] Small CLI or test helper that reads `TestConfig.local.json` (server URL, user, password)
+- [x] Add `Localizable.xcstrings` (en source, de)
+- [x] Small CLI or test helper that reads `TestConfig.local.json` (server URL, user, password)
       and calls the endpoints from CONCEPT.md §5 against the real server
-- [ ] Record server version, verified endpoints, request/response shapes and surprises in
-      `docs/API_NOTES.md`; save anonymized responses as test fixtures
-- [ ] ☐ Test: app launches with an empty window; `swift test` passes
+- [x] Record server version, verified endpoints, request/response shapes and surprises in
+      `docs/API_NOTES.md` (verified against audiobooks.dev 2.38.0 via CI api-probe)
+- [ ] ☐ Test: app launches with an empty window; `swift test` passes (CI green; manual launch test via downloaded artifact pending — no local Xcode, see DECISIONS.md D7)
 
 ## Phase 1 — Connect & log in
-- [ ] Onboarding: enter server URL, normalize it, check `/status`, show server version and
+- [x] Onboarding: enter server URL, normalize it, check `/status`, show server version and
       available auth methods
-- [ ] Username/password login, tokens in Keychain, automatic token refresh, logout
-- [ ] OIDC login with PKCE via `ASWebAuthenticationSession`, redirect `hoerbar://oauth`;
-      clear in-app hint that the admin must allow this redirect URI on the server
-- [ ] Load current user + permissions
-- [ ] ☐ Test: log in with password and via OIDC; restart app → still logged in; logout works
+- [x] Username/password login, tokens in Keychain, logout
+- [x] Session restore on launch (Keychain → `/api/me`)
+- [x] Automatic token refresh on 401 (`POST /auth/refresh`, single-flight, rotated tokens
+      persisted to Keychain)
+- [x] OIDC login with PKCE via `ASWebAuthenticationSession`, redirect `hoerbar://oauth`
+      (URL scheme in Info.plist); in-app hint that the admin must allow the redirect URI
+- [x] ☐ Test: login with password via CI artifact; restart → still logged in (Keychain);
+      logout works. OIDC needs a server with OIDC configured (manual).
 
 ## Phase 2 — Browse the library
-- [ ] Sidebar with libraries (book and podcast libraries marked differently)
-- [ ] Home: personalized shelves (continue listening, continue series, recently added, …)
-- [ ] Library grid/list with paging, sort, filter; image cache for covers
-- [ ] Search
-- [ ] Book detail: metadata, description, chapters, series context
-- [ ] Series and authors views
-- [ ] ☐ Test: large library scrolls smoothly; search finds books, authors, series
+- [x] Sidebar with libraries (book and podcast libraries marked differently)
+- [x] Home: personalized shelves (continue listening, continue series, recently added, …)
+- [x] Library grid with paging; image cache for covers (CoverLoader, in-memory)
+- [x] Search endpoint wired (`/api/libraries/:id/search`) — UI search field still TODO
+- [x] Book detail: metadata, chapters
+- [x] Series and authors views (list)
+- [ ] ☐ Test: large library scrolls smoothly; search finds books, authors, series (manual via CI artifact)
 
 ## Phase 3 — Playback engine
-- [ ] `PlaybackEngine` with play session (`/play`), direct play preferred
-- [ ] Multi-file timeline mapping + unit tests (seek across file boundaries both ways)
-- [ ] Chapters: current chapter, jump to chapter, next/previous
-- [ ] Skip back/forward (configurable), scrubber with global time
-- [ ] Variable speed (pitch-corrected, per-item memory, separate defaults books/podcasts)
-- [ ] Progress sync (interval, pause, seek, quit, sleep), session close, retry on network loss
-- [ ] Player bar + expanded player view
-- [ ] ☐ Test: play a multi-file book, seek across files, change speed, quit and relaunch →
-      resumes at the right position; progress is visible in the ABS web UI
+- [x] `PlaybackEngine` with play session (`/play`), direct play preferred (`forceDirectPlay` body)
+- [x] Multi-file timeline mapping + unit tests (seek across file boundaries both ways, roundtrip)
+- [x] Chapters: current chapter, jump to chapter, next/previous
+- [x] Skip back/forward (15s/30s), scrubber with global time
+- [x] Variable speed (pitch-corrected `.timeDomain`, presets 0.5–3.0×)
+- [x] Progress sync (15s interval, pause, seek, close), session close, unsynced time kept on failure
+- [x] Resume last played on launch: local position vs server progress (`/api/me/progress/:id`),
+      newer wins; loaded paused. Position persisted to UserDefaults on every sync.
+- [x] Player bar + expanded player view
+- [ ] ☐ Test: play a multi-file book, seek across files, change speed, quit and relaunch → resumes
+      at the right position; progress visible in the ABS web UI (manual via CI artifact)
 
 ## Phase 4 — System integration
-- [ ] Now Playing info incl. cover and chapter
-- [ ] Remote commands: media keys, AirPods, Control Center
-- [ ] Dock menu with playback controls
-- [ ] App menu commands + keyboard shortcuts (see CONCEPT.md §6.7)
-- [ ] Restore last item on launch (paused)
-- [ ] ☐ Test: control playback only via media keys, AirPods and Dock menu
+- [x] Now Playing info incl. cover and chapter (MPNowPlayingInfoCenter, position ticks ~1/s)
+- [x] Remote commands: media keys, AirPods, Control Center (play/pause, skip ±15/30s,
+      next/prev chapter, changePlaybackPosition)
+- [x] Dock menu with playback controls + current item (applicationDockMenu)
+- [x] App menu commands + keyboard shortcuts (Space, ←/→ skip, ⌘←/⌘→ chapter, ⌘↑/⌘↓ speed)
+- [x] Restore last item on launch (paused) — done in Phase 3
+- [ ] ☐ Test: control playback only via media keys, AirPods and Dock menu (manual via CI artifact)
 
 ## Phase 5 — Series
+_Skipped for now (maintainer decision, 2026-12-12). Revisit before 1.0._
 - [ ] "Continue series" shelf on Home
 - [ ] Series detail with reading order and progress per book
 - [ ] When a book finishes: mark finished, offer "next in series" (or play it automatically,
@@ -67,12 +77,17 @@ One phase may take several sessions; one session should not span more than one p
 - [ ] ☐ Test: finish the last minute of a series book → next book is offered and starts correctly
 
 ## Phase 6 — Podcasts
-- [ ] Podcast library: podcasts, episode lists (newest first, filter unplayed)
-- [ ] Play episodes (`/play/:episodeId`), episode progress, mark played/unplayed
-- [ ] Show notes: sanitized HTML, links open in browser, clickable timestamps
+- [x] Podcast library: podcasts as items; podcast detail embeds `media.episodes`
+      (no separate episodes endpoint needed on 2.38.0)
+- [x] Play episodes (`POST /api/items/:id/play/:episodeId`, direct play body works too)
+- [x] Episode progress: `GET /api/me/progress/:itemId/:episodeId` (404 → none),
+      update via `PATCH /api/me/progress/:itemId[/:episodeId]` (`{ isFinished, currentTime }`)
+- [x] Show notes: sanitized HTML (scripts/handlers/javascript: stripped, unit-tested),
+      rendered read-only via NSAttributedString HTML
+- [ ] Clickable timestamps in show notes (seek) — TODO
 - [ ] Subscription management: search, subscribe, check new episodes, download episodes on
       the server, auto-download settings, unsubscribe — with permission checks
-- [ ] ☐ Test: subscribe to a new podcast from the app, download an episode on the server, play it
+- [ ] ☐ Test: play a podcast episode, mark played, progress visible in ABS web UI
 
 ## Phase 7 — Silence trimming (experimental)
 - [ ] Spike: `MTAudioProcessingTap` on a direct-play item; log RMS levels

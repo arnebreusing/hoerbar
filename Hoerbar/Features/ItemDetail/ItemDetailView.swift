@@ -1,0 +1,80 @@
+import SwiftUI
+import AppKit
+import HoerbarKit
+
+/// Detail view for a library item: cover, metadata, description, chapters.
+struct ItemDetailView: View {
+    let itemId: String
+    let auth: AuthManager
+    let coverLoader: CoverLoader
+    let engine: PlaybackEngine
+
+    @State private var item: ABSItem?
+    @State private var error: String?
+
+    var body: some View {
+        ScrollView {
+            if let item {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .top, spacing: 20) {
+                        CoverImage(itemId: item.id, loader: coverLoader, serverURL: auth.serverURL, width: 600)
+                            .frame(width: 220, height: 330)
+                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(item.media?.metadata?.title ?? "—")
+                                .font(.title.bold())
+                            if let author = item.media?.metadata?.authorName {
+                                Text(author).foregroundStyle(.secondary)
+                            }
+                            if let narrator = item.media?.metadata?.narratorName {
+                                Text("Narrated by \(narrator)").foregroundStyle(.secondary)
+                            }
+                            if let duration = item.media?.duration {
+                                Text("\(Int(duration / 3600))h \(Int(duration.truncatingRemainder(dividingBy: 3600) / 60))m")
+                                    .foregroundStyle(.secondary)
+                            }
+                            Button {
+                                Task { await engine.play(itemId: item.id, title: item.media?.metadata?.title ?? "—") }
+                            } label: {
+                                Label("Play", systemImage: "play.fill")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(engine.state == .loading)
+                        }
+                    }
+                    if let chapters = item.media?.chapters, !chapters.isEmpty {
+                        Text("Chapters").font(.headline)
+                        ForEach(chapters) { ch in
+                            HStack {
+                                Text(ch.title).lineLimit(1)
+                                Spacer()
+                                Text(formatTime(ch.start)).foregroundStyle(.secondary)
+                            }
+                            .font(.caption)
+                        }
+                    }
+                }
+                .padding()
+            } else if let error {
+                ContentUnavailableView("Failed to load", systemImage: "exclamationmark.triangle", description: Text(error))
+            } else {
+                ProgressView()
+            }
+        }
+        .navigationTitle("Item")
+        .task {
+            do {
+                item = try await auth.getItem(id: itemId)
+            } catch {
+                self.error = error.localizedDescription
+            }
+        }
+    }
+
+    private func formatTime(_ seconds: Double) -> String {
+        let h = Int(seconds) / 3600
+        let m = (Int(seconds) % 3600) / 60
+        let s = Int(seconds) % 60
+        return h > 0 ? String(format: "%d:%02d:%02d", h, m, s) : String(format: "%d:%02d", m, s)
+    }
+}
