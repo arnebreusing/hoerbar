@@ -69,5 +69,7 @@ All DTOs decode with fallbacks and never throw on unknown/missing fields.
 `MPMediaItemArtwork(boundsSize:imageProvider:)` invokes the closure on MediaPlayer's internal
 queue (`*/accessQueue`); a closure inferred `@MainActor` there crashes with
 `dispatch_assert_queue` / `EXC_BREAKPOINT` (observed in crash reports on macOS 26.7.2).
-The `init(image:)` variant encodes the image synchronously and is safe.
-*Why:* crash repro 2026-12-12, fixed by using `MPMediaItemArtwork(image:)`.
+On macOS the SDK only offers `init(boundsSize:requestHandler:)` (`init(image:)` does not exist),
+so the artwork is built in a `nonisolated static` helper whose closure captures only `Data`
+and is therefore safe to call on MediaPlayer's queue.
+*Why:* crash repro 2026-12-12, fixed via nonisolated artwork helper.

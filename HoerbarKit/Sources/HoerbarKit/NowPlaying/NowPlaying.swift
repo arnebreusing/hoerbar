@@ -46,7 +46,7 @@ public final class NowPlayingBridge {
                     .appending(queryItems: [URLQueryItem(name: "width", value: "600")])
                 if let data = await coverLoader.imageData(for: url), let nsImage = NSImage(data: data) {
                     var updated = MPNowPlayingInfoCenter.default().nowPlayingInfo ?? [:]
-                    updated[MPMediaItemPropertyArtwork] = MPMediaItemArtwork(image: nsImage)
+                    updated[MPMediaItemPropertyArtwork] = Self.makeArtwork(data: data, size: nsImage.size)
                     MPNowPlayingInfoCenter.default().nowPlayingInfo = updated
                 }
             }
@@ -60,6 +60,14 @@ public final class NowPlayingBridge {
         info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = engine.currentTime
         info[MPNowPlayingInfoPropertyPlaybackRate] = engine.isPlaying ? engine.playbackSpeed : 0
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
+    }
+
+    /// Builds the artwork off the main actor: MediaPlayer invokes the request
+    /// handler on its own internal queue, so the closure must be nonisolated (D11).
+    private nonisolated static func makeArtwork(data: Data, size: CGSize) -> MPMediaItemArtwork {
+        MPMediaItemArtwork(boundsSize: size) { _ in
+            NSImage(data: data) ?? NSImage()
+        }
     }
 
     private func registerCommands(engine: PlaybackEngine) {
