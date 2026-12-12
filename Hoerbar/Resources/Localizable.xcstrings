@@ -1,0 +1,118 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "app.name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hørbar"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Hørbar"
+      }
+    },
+    "app.tagline" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Audiobookshelf-Client"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Your Audiobookshelf client"
+      }
+    },
+    "app.logout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abmelden"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Log out"
+      }
+    },
+    "search.prompt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suchen"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Search"
+      }
+    },
+    "search.books" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bücher"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Books"
+      }
+    },
+    "search.podcasts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Podcasts"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Podcasts"
+      }
+    },
+    "search.series" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serien"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Series"
+      }
+    },
+    "search.authors" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autoren"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Authors"
+      }
+    }
+  },
+  "version" : "1.0"
+}

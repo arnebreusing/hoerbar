@@ -10,6 +10,7 @@ for self-hosted [Audiobookshelf](https://www.audiobookshelf.org) servers: audiob
 - Product & architecture: `docs/CONCEPT.md`
 - Step-by-step plan with status: `docs/ROADMAP.md`
 - Verified API notes (you maintain this): `docs/API_NOTES.md`
+- Implementation decisions log: `docs/DECISIONS.md`
 
 ## Session workflow (important — saves tokens and keeps context small)
 1. Read `docs/ROADMAP.md` → section "Current status". Work only on the next open step(s).
@@ -24,6 +25,16 @@ for self-hosted [Audiobookshelf](https://www.audiobookshelf.org) servers: audiob
 - App: `xcodebuild -project Hoerbar.xcodeproj -scheme Hoerbar -destination 'platform=macOS' build 2>&1 | grep -E "error:|warning:" | head -40`
 - Always filter build output as above; never dump full xcodebuild logs into the context.
 - If the same build error survives 3 fix attempts, stop and describe the problem instead of looping.
+
+## CI workflow
+- Run `swift test --package-path HoerbarKit` and the `xcodebuild` above **locally first**;
+  push only when a roadmap step is complete and green locally.
+- CI (`.github/workflows/ci.yml`) runs on push to `main` and on pull requests only.
+  Doc-only changes (`docs/**`, `**.md`, `LICENSE`) are ignored via `paths-ignore`.
+  The live `api-probe` runs only on `workflow_dispatch` or when files under
+  `HoerbarKit/Sources/**/API/**` change (detected in the `changes` job).
+- Wait for CI with `gh run watch --exit-status` (add `--repo arnebreusing/hoerbar` when needed).
+- On failure read only the tail: `gh run view <run-id> --log-failed | tail -60`.
 
 ## Rules
 - Language: all code, comments, commit messages, README and docs in **English**.
@@ -45,7 +56,8 @@ for self-hosted [Audiobookshelf](https://www.audiobookshelf.org) servers: audiob
 - Tokens are stored in the Keychain only, never in UserDefaults or files.
 - The Audiobookshelf API docs (api.audiobookshelf.org) are incomplete. When unsure, check the
   server source (github.com/advplyr/audiobookshelf) and record verified behaviour in
-  `docs/API_NOTES.md`. Do not guess endpoints.
+  `docs/API_NOTES.md`. Do not guess endpoints. Record implementation decisions in
+  `docs/DECISIONS.md`.
 - Open-source clients (e.g. the official app, ShelfPlayer) may be read for understanding;
   do not copy code unless the license is compatible and attribution is added.
 
