@@ -109,13 +109,13 @@ public final class PlaybackEngine {
             observeTime()
             loadTracks(from: 0)
             seek(toGlobal: startAt)
-            applySpeed()
             if autoplay {
-                queue.play()
                 state = .playing
+                applySpeed() // rate = playbackSpeed starts playback
                 startSyncLoop()
             } else {
                 state = .paused
+                applySpeed() // rate = 0 keeps it paused
             }
             notifySystem()
         } catch {
@@ -128,15 +128,15 @@ public final class PlaybackEngine {
     }
 
     public func pause() {
-        player?.pause()
         if state == .playing { state = .paused }
+        applySpeed()
         syncNow()
         notifySystem()
     }
 
     public func resume() {
-        player?.play()
         if state == .paused { state = .playing }
+        applySpeed()
         lastSyncWallTime = Date()
         notifySystem()
     }
@@ -181,7 +181,7 @@ public final class PlaybackEngine {
         let cmTime = CMTime(seconds: local, preferredTimescale: 600)
         item?.seek(to: cmTime, toleranceBefore: .zero, toleranceAfter: .zero)
         currentTime = clamped
-        if wasPlaying { player.play() }
+        if wasPlaying { applySpeed() } // re-apply rate = playbackSpeed
         syncNow()
         notifySystem()
     }
@@ -246,7 +246,9 @@ public final class PlaybackEngine {
     private var lastPositionTick: Double = 0
 
     private func applySpeed() {
-        player?.rate = Float(playbackSpeed)
+        // Setting rate to a non-zero value starts playback; only do that while playing,
+        // otherwise a paused/restored player would start on its own.
+        player?.rate = isPlaying ? Float(playbackSpeed) : 0
     }
 
     // MARK: - Progress sync
