@@ -37,7 +37,8 @@ public final class AuthManager {
     /// Normalize a user-entered server URL and check `/status`.
     public func checkServer(_ input: String) async {
         state = .checkingServer
-        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        var trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !trimmed.contains("://") { trimmed = "https://" + trimmed }
         guard var components = URLComponents(string: trimmed), let host = components.host else {
             state = .failure("Invalid URL.")
             return
