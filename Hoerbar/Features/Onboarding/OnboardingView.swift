@@ -52,6 +52,8 @@ struct OnboardingView: View {
             TextField("Server URL", text: $serverInput)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 320)
+                .submitLabel(.go)
+                .onSubmit { Task { await auth.checkServer(serverInput) } }
             Button(auth.state == .checkingServer ? "Checking…" : "Connect") {
                 Task { await auth.checkServer(serverInput) }
             }
@@ -65,11 +67,17 @@ struct OnboardingView: View {
             TextField("Username", text: $username)
                 .textFieldStyle(.roundedBorder)
                 .frame(width: 320)
+                .submitLabel(.go)
+                .onSubmit { submitLogin() }
             HStack {
                 if showPassword {
                     TextField("Password", text: $password)
+                        .submitLabel(.go)
+                        .onSubmit { submitLogin() }
                 } else {
                     SecureField("Password", text: $password)
+                        .submitLabel(.go)
+                        .onSubmit { submitLogin() }
                 }
                 Button { showPassword.toggle() } label: {
                     Image(systemName: showPassword ? "eye.slash" : "eye")
@@ -78,7 +86,7 @@ struct OnboardingView: View {
             }
             .frame(width: 320)
             Button(auth.state == .loggingIn ? "Logging in…" : "Log in") {
-                Task { await auth.login(username: username, password: password) }
+                submitLogin()
             }
             .disabled(auth.state == .loggingIn || username.isEmpty || password.isEmpty)
             .keyboardShortcut(.defaultAction)
@@ -98,6 +106,11 @@ struct OnboardingView: View {
                 .multilineTextAlignment(.center)
                 .frame(width: 320)
         }
+    }
+
+    private func submitLogin() {
+        guard case .serverFound = auth.state, !username.isEmpty, !password.isEmpty else { return }
+        Task { await auth.login(username: username, password: password) }
     }
 
     private func startOIDC() {
