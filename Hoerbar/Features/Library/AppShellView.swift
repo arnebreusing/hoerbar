@@ -43,6 +43,16 @@ struct AppShellView: View {
         VStack(spacing: 0) {
         NavigationSplitView {
             List(selection: $selection) {
+                Section {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Hørbar").font(.title3.bold())
+                        Text(auth.serverURL.host ?? auth.serverURL.absoluteString)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+                    .padding(.vertical, 4)
+                }
                 Section("Home") {
                     Label("Home", systemImage: "house").tag(SidebarItem.home)
                 }
