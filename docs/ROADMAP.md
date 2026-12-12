@@ -25,6 +25,9 @@ _Update this section at the end of every session (max ~10 lines)._
 - Anti-Crowdsec 2026-12-12: podcast detail now loads all episode progress via one `/api/me`
   (mediaProgress[].episodeId) instead of one request per episode; CoverLoader caps parallel
   cover downloads at 4. Keeps request bursts low so the demo server's Crowdsec doesn't block.
+- Bugfix 2026-12-12 (debug session 4): play/playEpisode now resume at the session's saved
+  currentTime instead of 0; item detail shows description (sanitized HTML), progress bar and
+  "Resume from …" button; sidebar has a server header. Layout polish ongoing.
   Next: finish Phase 6 (subscribe/check-new/download) or Phase 7 (silence trimming).
 
 ---
