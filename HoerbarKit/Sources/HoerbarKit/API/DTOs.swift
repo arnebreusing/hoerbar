@@ -15,8 +15,8 @@ public protocol ABSClient: Sendable {
     func setTokenRotationHandler(_ handler: (@Sendable (String, String?) async -> Void)?) async
     func finishOIDCLogin(flow: OIDCFlow, redirect: URL) async throws -> LoginResponse
     func searchLibrary(libraryId: String, query: String, limit: Int) async throws -> ABSSearchResults
-    func getSeries(libraryId: String, limit: Int) async throws -> ABSSeriesPage
-    func getAuthors(libraryId: String, limit: Int) async throws -> ABSAuthorPage
+    func getSeries(libraryId: String, limit: Int = 50) async throws -> ABSSeriesPage
+    func getAuthors(libraryId: String, limit: Int = 50) async throws -> ABSAuthorPage
     func accessTokenSnapshot() async -> String?
 }
 
