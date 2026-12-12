@@ -45,7 +45,9 @@ struct PodcastDetailView: View {
         .sheet(item: $notesEpisode) { ep in
             ShowNotesView(episode: ep)
         }
-        .task {
+        .task(id: itemId) {
+            item = nil
+            notesEpisode = nil
             item = try? await auth.getItem(id: itemId)
         }
     }
@@ -94,7 +96,7 @@ private struct EpisodeRow: View {
             .buttonStyle(.plain)
             .help("Play episode")
         }
-        .task {
+        .task(id: episode.id) {
             progress = try? await auth.getEpisodeProgress(itemId: itemId, episodeId: episode.id)
         }
     }

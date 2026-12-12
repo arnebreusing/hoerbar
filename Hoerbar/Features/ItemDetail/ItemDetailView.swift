@@ -62,7 +62,9 @@ struct ItemDetailView: View {
             }
         }
         .navigationTitle("Item")
-        .task {
+        .task(id: itemId) {
+            item = nil
+            error = nil
             do {
                 item = try await auth.getItem(id: itemId)
             } catch {
