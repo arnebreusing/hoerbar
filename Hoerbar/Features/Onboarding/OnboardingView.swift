@@ -1,4 +1,5 @@
 import SwiftUI
+import AuthenticationServices
 import HoerbarKit
 
 struct OnboardingView: View {
@@ -8,6 +9,8 @@ struct OnboardingView: View {
     @State private var username = "demo"
     @State private var password = ""
     @State private var showPassword = false
+    @State private var oidcFlow: OIDCFlow?
+    @State private var oidcError: String?
 
     var body: some View {
         VStack(spacing: 24) {
@@ -26,6 +29,9 @@ struct OnboardingView: View {
                 Text("Server: \(url.absoluteString) — ABS \(status.serverVersion), auth: \(status.authMethods.joined(separator: ", "))")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if status.authMethods.contains("openid") {
+                    oidcSection
+                }
             case .loggingIn, .loggedIn:
                 ProgressView()
             }
@@ -77,6 +83,48 @@ struct OnboardingView: View {
             .disabled(auth.state == .loggingIn || username.isEmpty || password.isEmpty)
             .keyboardShortcut(.defaultAction)
         }
+    }
+
+    private var oidcSection: some View {
+        VStack(spacing: 8) {
+            Divider()
+            Button("Log in with OpenID") {
+                startOIDC()
+            }
+            .disabled(auth.state == .loggingIn)
+            Text("The server admin must allow the redirect URI \(OIDCFlow.redirectURI) under Settings → Authentication.")
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(width: 320)
+        }
+    }
+
+    private func startOIDC() {
+        let flow = OIDCFlow()
+        oidcFlow = flow
+        let url = flow.authorizationURL(serverURL: auth.serverURL)
+        let session = ASWebAuthenticationSession(
+            url: url,
+            callbackURLScheme: "hoerbar"
+        ) { callbackURL, error in
+            Task {
+                if let error {
+                    oidcError = error.localizedDescription
+                    return
+                }
+                guard let callbackURL else { return }
+                await auth.finishOIDCLogin(flow: flow, redirect: callbackURL)
+            }
+        }
+        session.presentationContextProvider = OIDCContextProvider()
+        session.start()
+    }
+}
+
+private final class OIDCContextProvider: NSObject, ASWebAuthenticationPresentationContextProviding {
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        NSApp.windows.first ?? ASPresentationAnchor()
     }
 }
 

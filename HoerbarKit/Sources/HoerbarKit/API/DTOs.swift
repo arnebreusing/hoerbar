@@ -12,6 +12,8 @@ public protocol ABSClient: Sendable {
     func startPlayback(itemId: String) async throws -> ABSPlaybackSession
     func refreshTokens() async throws -> TokenPair
     func setTokens(access: String, refresh: String?) async
+    func setTokenRotationHandler(_ handler: (@Sendable (String, String?) async -> Void)?) async
+    func finishOIDCLogin(flow: OIDCFlow, redirect: URL) async throws -> LoginResponse
 }
 
 /// A fresh access/refresh token pair from `POST /auth/refresh`.

@@ -51,8 +51,7 @@ public final class AuthManager {
         let newClient = clientFactory(url)
         do {
             let status = try await newClient.getServerStatus()
-            client = newClient
-            currentServerURL = url
+            await useClient(newClient, url: url)
             state = .serverFound(status, serverURL: url)
         } catch {
             state = .failure(error.localizedDescription)
@@ -64,11 +63,19 @@ public final class AuthManager {
         state = .loggingIn
         do {
             let response = try await client.login(username: username, password: password)
-            try? await tokenStore.save(
-                serverURL: currentServerURL,
-                accessToken: response.user.accessToken ?? "",
-                refreshToken: response.user.refreshToken
-            )
+            await persistTokens(access: response.user.accessToken ?? "", refresh: response.user.refreshToken)
+            state = .loggedIn(user: response.user, serverURL: currentServerURL)
+        } catch {
+            state = .failure(error.localizedDescription)
+        }
+    }
+
+    /// Complete an OIDC login after the web session redirected to `hoerbar://oauth`.
+    public func finishOIDCLogin(flow: OIDCFlow, redirect: URL) async {
+        state = .loggingIn
+        do {
+            let response = try await client.finishOIDCLogin(flow: flow, redirect: redirect)
+            await persistTokens(access: response.user.accessToken ?? "", refresh: response.user.refreshToken)
             state = .loggedIn(user: response.user, serverURL: currentServerURL)
         } catch {
             state = .failure(error.localizedDescription)
@@ -85,8 +92,7 @@ public final class AuthManager {
         await newClient.setTokens(access: creds.accessToken, refresh: creds.refreshToken)
         do {
             let me = try await newClient.getMe()
-            client = newClient
-            currentServerURL = creds.serverURL
+            await useClient(newClient, url: creds.serverURL)
             state = .loggedIn(user: me, serverURL: creds.serverURL)
         } catch {
             try? await tokenStore.delete()
@@ -97,5 +103,20 @@ public final class AuthManager {
     public func logout() async {
         try? await tokenStore.delete()
         state = .idle
+    }
+
+    // MARK: - Private
+
+    private func useClient(_ newClient: any ABSClient, url: URL) async {
+        client = newClient
+        currentServerURL = url
+        let store = tokenStore
+        await newClient.setTokenRotationHandler { access, refresh in
+            try? await store.save(serverURL: url, accessToken: access, refreshToken: refresh)
+        }
+    }
+
+    private func persistTokens(access: String, refresh: String?) async {
+        try? await tokenStore.save(serverURL: currentServerURL, accessToken: access, refreshToken: refresh)
     }
 }

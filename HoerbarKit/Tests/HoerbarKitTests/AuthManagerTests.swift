@@ -36,6 +36,10 @@ actor MockABSClient: ABSClient {
     func setTokens(access: String, refresh: String?) async {
         setTokensCalledWith = (access, refresh)
     }
+    func setTokenRotationHandler(_ handler: (@Sendable (String, String?) async -> Void)?) async {}
+    func finishOIDCLogin(flow: OIDCFlow, redirect: URL) async throws -> LoginResponse {
+        throw ABSError.serverError(message: "n/a")
+    }
     func getLibraries() async throws -> [ABSLibrary] { [] }
     func getPersonalizedShelves(libraryId: String) async throws -> [ABSShelf] { [] }
     func getLibraryItems(libraryId: String, limit: Int) async throws -> ABSLibraryItemsPage {

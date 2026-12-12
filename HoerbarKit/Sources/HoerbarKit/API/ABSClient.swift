@@ -7,6 +7,8 @@ public actor ABSClientImpl: ABSClient {
     private let session: URLSession
     private var accessToken: String?
     private var refreshToken: String?
+    private var refreshTask: Task<Void, Error>?
+    private var onTokensRotated: (@Sendable (String, String?) async -> Void)?
 
     public init(serverURL: URL, session: URLSession = .shared) {
         self.serverURL = serverURL
@@ -22,9 +24,14 @@ public actor ABSClientImpl: ABSClient {
         self.refreshToken = refresh
     }
 
+    /// Called after a successful token refresh so the caller can persist rotated tokens.
+    public func setTokenRotationHandler(_ handler: (@Sendable (String, String?) async -> Void)?) async {
+        self.onTokensRotated = handler
+    }
+
     // MARK: - Private helpers
 
-    private func request(
+    private func requestRaw(
         path: String,
         method: String = "GET",
         body: [String: Any]? = nil,
@@ -46,6 +53,32 @@ public actor ABSClientImpl: ABSClient {
             throw ABSError.networkError(underlying: "No HTTP response")
         }
         return (data, http)
+    }
+
+    /// Perform a request; on 401, single-flight refresh and retry once.
+    private func request(
+        path: String,
+        method: String = "GET",
+        body: [String: Any]? = nil,
+        queryItems: [URLQueryItem]? = nil
+    ) async throws -> (Data, HTTPURLResponse) {
+        var result = try await requestRaw(path: path, method: method, body: body, queryItems: queryItems)
+        if result.1.statusCode == 401, refreshToken != nil {
+            try await refreshSingleFlight()
+            result = try await requestRaw(path: path, method: method, body: body, queryItems: queryItems)
+        }
+        return result
+    }
+
+    private func refreshSingleFlight() async throws {
+        if let task = refreshTask {
+            try await task.value
+            return
+        }
+        let task = Task { try await self.refreshTokens() }
+        refreshTask = task
+        defer { refreshTask = nil }
+        try await task.value
     }
 
     private func checkStatus(_ http: HTTPURLResponse) throws {
@@ -177,7 +210,41 @@ public actor ABSClientImpl: ABSClient {
             let pair = try JSONDecoder().decode(TokenPair.self, from: data)
             self.accessToken = pair.accessToken
             if let r = pair.refreshToken { self.refreshToken = r }
+            if let handler = onTokensRotated {
+                let access = pair.accessToken
+                let refresh = pair.refreshToken
+                Task { await handler(access, refresh) }
+            }
             return pair
+        } catch {
+            throw ABSError.decodingError(underlying: error.localizedDescription)
+        }
+    }
+
+    /// Complete an OIDC login: verify the callback and exchange the code at `/auth/openid/callback`.
+    public func finishOIDCLogin(flow: OIDCFlow, redirect: URL) async throws -> LoginResponse {
+        let callbackURL = try flow.callbackURL(serverURL: serverURL, redirect: redirect)
+        guard let components = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false) else {
+            throw ABSError.invalidURL
+        }
+        let (data, http) = try await requestRaw(
+            path: "auth/openid/callback",
+            queryItems: components.queryItems
+        )
+        guard (200..<300).contains(http.statusCode) else {
+            if http.statusCode == 401 { throw ABSError.authenticationFailed }
+            throw ABSError.httpError(statusCode: http.statusCode, message: nil)
+        }
+        do {
+            let response = try JSONDecoder().decode(LoginResponse.self, from: data)
+            self.accessToken = response.user.accessToken
+            self.refreshToken = response.user.refreshToken
+            if let handler = onTokensRotated {
+                Task { await handler(response.user.accessToken ?? "", response.user.refreshToken) }
+            }
+            return response
+        } catch let error as ABSError {
+            throw error
         } catch {
             throw ABSError.decodingError(underlying: error.localizedDescription)
         }
