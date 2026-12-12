@@ -42,22 +42,22 @@ public struct ABSSearchResults: Codable, Sendable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case book, series, author, podcast
+        case book, series, authors, podcast
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
-        book = (try? c.decode([ABSItemMinified].self, forKey: .book)) ?? []
-        series = (try? c.decode([ABSSeries].self, forKey: .series)) ?? []
-        author = (try? c.decode([ABSAuthor].self, forKey: .author)) ?? []
-        podcast = (try? c.decode([ABSItemMinified].self, forKey: .podcast)) ?? []
+        book = try c.decodeIfPresent([ABSItemMinified].self, forKey: .book) ?? []
+        series = try c.decodeIfPresent([ABSSeries].self, forKey: .series) ?? []
+        author = try c.decodeIfPresent([ABSAuthor].self, forKey: .authors) ?? []
+        podcast = try c.decodeIfPresent([ABSItemMinified].self, forKey: .podcast) ?? []
     }
 
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(book, forKey: .book)
         try c.encode(series, forKey: .series)
-        try c.encode(author, forKey: .author)
+        try c.encode(author, forKey: .authors)
         try c.encode(podcast, forKey: .podcast)
     }
 }
