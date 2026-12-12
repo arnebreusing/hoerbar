@@ -96,7 +96,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode(ServerStatus.self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -116,7 +116,7 @@ public actor ABSClientImpl: ABSClient {
             self.refreshToken = loginResponse.user.refreshToken
             return loginResponse
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -126,7 +126,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode(ABSUser.self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -137,7 +137,7 @@ public actor ABSClientImpl: ABSClient {
             let wrapper = try JSONDecoder().decode(LibrariesResponse.self, from: data)
             return wrapper.libraries
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -147,7 +147,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode([ABSShelf].self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -160,7 +160,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode(ABSLibraryItemsPage.self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -173,7 +173,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode(ABSItem.self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -183,7 +183,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode(ABSPlaybackSession.self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -217,7 +217,7 @@ public actor ABSClientImpl: ABSClient {
             }
             return pair
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -246,7 +246,7 @@ public actor ABSClientImpl: ABSClient {
         } catch let error as ABSError {
             throw error
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -262,7 +262,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode(ABSSearchResults.self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -275,7 +275,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode(ABSSeriesPage.self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 
@@ -288,7 +288,7 @@ public actor ABSClientImpl: ABSClient {
         do {
             return try JSONDecoder().decode(ABSAuthorPage.self, from: data)
         } catch {
-            throw ABSError.decodingError(underlying: error.localizedDescription)
+            throw ABSError.decoding(error)
         }
     }
 

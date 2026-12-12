@@ -31,4 +31,11 @@ public enum ABSError: Error, LocalizedError, Equatable {
             return message
         }
     }
+
+    /// Helper to wrap a DecodingError with its full debug context.
+    public static func decoding(_ error: Error) -> ABSError {
+        let ns = error as NSError
+        let detail = ns.userInfo.isEmpty ? String(describing: error) : ns.userInfo.description
+        return .decodingError(underlying: detail)
+    }
 }
