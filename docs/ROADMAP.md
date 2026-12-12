@@ -6,6 +6,12 @@ _Update this section at the end of every session (max ~10 lines)._
 - Phase 6 (podcasts) core done: podcast detail embeds episodes, play episode via /play/:episodeId
   (direct), episode progress (GET/PATCH /api/me/progress/:itemId/:episodeId), sanitized show
   notes. Subscription management TODO. CI green: 32/28+ tests.
+- Bugfix 2026-12-12: playback was broken client-side — direct-play file URLs returned 401
+  because AVPlayer sends no auth headers; access token is now appended as ?token= (StreamURL,
+  unit-tested; verified live on audiobooks.dev: 401 without, 206 with). Added sidebar
+  "Log out" button (AuthManager.logout existed but had no UI). Build green; 37 tests pass
+  except KeychainTokenStore, which fails in this shell env on a clean tree too (CI green).
+  Known: access tokens live ~1h on ABS 2.38.0; demo guest cannot refresh (see DECISIONS D12).
   Next: finish Phase 6 (subscribe/check-new/download) or Phase 7 (silence trimming).
 
 ---
