@@ -63,7 +63,7 @@ public final class AuthManager {
         state = .loggingIn
         do {
             let response = try await client.login(username: username, password: password)
-            try? tokenStore.save(
+            try? await tokenStore.save(
                 serverURL: currentServerURL,
                 accessToken: response.user.accessToken ?? "",
                 refreshToken: response.user.refreshToken
@@ -76,7 +76,7 @@ public final class AuthManager {
 
     /// Restore a saved session from the token store (called on app launch).
     public func restoreSession() async {
-        guard let creds = try? tokenStore.load() else {
+        guard let creds = try? await tokenStore.load() else {
             state = .idle
             return
         }
@@ -88,13 +88,13 @@ public final class AuthManager {
             currentServerURL = creds.serverURL
             state = .loggedIn(user: me, serverURL: creds.serverURL)
         } catch {
-            try? tokenStore.delete()
+            try? await tokenStore.delete()
             state = .idle
         }
     }
 
     public func logout() async {
-        try? tokenStore.delete()
+        try? await tokenStore.delete()
         state = .idle
     }
 }
