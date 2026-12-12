@@ -126,6 +126,45 @@ struct APIProbe {
             print("\n== POST /api/items/\(itemId)/play (direct play, JSON body) ==")
             await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/items/\(itemId)/play", method: "POST", body: ["forceDirectPlay": true, "mediaPlayer": "hoerbar"])
         }
+        print("\n== GET /api/libraries/\(firstLib.id)/search?q=aesop ==")
+        do {
+            let results = try await client.searchLibrary(libraryId: firstLib.id, query: "aesop", limit: 5)
+            print("  books: \(results.book?.count ?? 0), series: \(results.series?.count ?? 0), authors: \(results.author?.count ?? 0)")
+            for b in (results.book ?? []).prefix(3) {
+                print("    book: \(b.media?.metadata?.title ?? "?")")
+            }
+            for s in (results.series ?? []).prefix(3) {
+                print("    series: \(s.name)")
+            }
+        } catch { print("FAILED: \(error)") }
+
+        print("\n== GET /api/libraries/\(firstLib.id)/series?limit=5 ==")
+        do {
+            let page = try await client.getSeries(libraryId: firstLib.id, limit: 5)
+            print("  total=\(page.total)")
+            for s in page.results { print("    series: \(s.name)") }
+        } catch { print("FAILED: \(error)") }
+
+        print("\n== GET /api/libraries/\(firstLib.id)/authors?limit=5 ==")
+        do {
+            let page = try await client.getAuthors(libraryId: firstLib.id, limit: 5)
+            print("  total=\(page.total)")
+            for a in page.results { print("    author: \(a.name)") }
+        } catch { print("FAILED: \(error)") }
+
+        if let itemId = firstItemId {
+            print("\n== GET /api/items/\(itemId)/cover?width=80 (headers only) ==")
+            do {
+                var req = URLRequest(url: serverURL.appendingPathComponent("api/items/\(itemId)/cover").appending(queryItems: [URLQueryItem(name: "width", value: "80")]))
+                if let token = await client.accessTokenSnapshot() {
+                    req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+                }
+                let (_, response) = try await URLSession.shared.data(for: req)
+                if let http = response as? HTTPURLResponse {
+                    print("  HTTP \(http.statusCode), content-type: \(http.value(forHTTPHeaderField: "Content-Type") ?? "?")")
+                }
+            } catch { print("FAILED: \(error)") }
+        }
     }
 
     static func rawProbe(serverURL: URL, token: String?, path: String, method: String = "GET", body: [String: Any]? = nil) async {
