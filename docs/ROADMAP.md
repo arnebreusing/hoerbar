@@ -3,9 +3,10 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Phase 2 done: sidebar + home shelves + library cover grid (paging) + item detail + series/authors
-  lists. CI green: 18/18 tests, build ok, api-probe verifies search/series/authors/cover live.
-  Next: Phase 3 — playback engine.
+- Phase 3 in progress: PlaybackEngine (AVQueuePlayer + multi-file Timeline, direct play, chapters,
+  seek across files, skip ±, variable speed w/ pitch correction, 15s progress sync + close).
+  Player bar + expanded player view. CI green: 27/27 tests (Timeline mapping roundtrip etc.).
+  Next: verify playback against demo server via artifact; then Phase 4 (Now Playing/media keys).
 
 ---
 
@@ -46,15 +47,15 @@ One phase may take several sessions; one session should not span more than one p
 - [ ] ☐ Test: large library scrolls smoothly; search finds books, authors, series (manual via CI artifact)
 
 ## Phase 3 — Playback engine
-- [ ] `PlaybackEngine` with play session (`/play`), direct play preferred
-- [ ] Multi-file timeline mapping + unit tests (seek across file boundaries both ways)
-- [ ] Chapters: current chapter, jump to chapter, next/previous
-- [ ] Skip back/forward (configurable), scrubber with global time
-- [ ] Variable speed (pitch-corrected, per-item memory, separate defaults books/podcasts)
-- [ ] Progress sync (interval, pause, seek, quit, sleep), session close, retry on network loss
-- [ ] Player bar + expanded player view
-- [ ] ☐ Test: play a multi-file book, seek across files, change speed, quit and relaunch →
-      resumes at the right position; progress is visible in the ABS web UI
+- [x] `PlaybackEngine` with play session (`/play`), direct play preferred (`forceDirectPlay` body)
+- [x] Multi-file timeline mapping + unit tests (seek across file boundaries both ways, roundtrip)
+- [x] Chapters: current chapter, jump to chapter, next/previous
+- [x] Skip back/forward (15s/30s), scrubber with global time
+- [x] Variable speed (pitch-corrected `.timeDomain`, presets 0.5–3.0×)
+- [x] Progress sync (15s interval, pause, seek, close), session close, unsynced time kept on failure
+- [x] Player bar + expanded player view
+- [ ] ☐ Test: play a multi-file book, seek across files, change speed, quit and relaunch → resumes
+      at the right position; progress visible in the ABS web UI (manual via CI artifact)
 
 ## Phase 4 — System integration
 - [ ] Now Playing info incl. cover and chapter

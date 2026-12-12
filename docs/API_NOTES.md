@@ -112,6 +112,15 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
   `displayAuthor`, `coverPath`, `bookId`, `serverVersion`.
 - Chapter `id` is an **Int** (0, 1, 2, ...), not a String.
 
+### `POST /api/session/:id/sync`
+- Bearer auth. Body: `{ "currentTime": <sec>, "timeListened": <sec>, "duration": <sec> }`.
+- Call every ~15 s while playing, plus on pause/seek/close. `timeListened` = real wall-clock
+  listening time since last sync (not affected by playback speed).
+
+### `POST /api/session/:id/close`
+- Bearer auth. Accepts an optional body with the same shape as sync (`currentTime`,
+  `timeListened`) which the server applies as a final sync before closing.
+
 ## Progress
 _tbd_
 
