@@ -3,10 +3,10 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Phase 3 in progress: PlaybackEngine (AVQueuePlayer + multi-file Timeline, direct play, chapters,
-  seek across files, skip ±, variable speed w/ pitch correction, 15s progress sync + close).
-  Player bar + expanded player view. CI green: 27/27 tests (Timeline mapping roundtrip etc.).
-  Next: verify playback against demo server via artifact; then Phase 4 (Now Playing/media keys).
+- Phase 4 done: Now Playing (Control Center, cover+chapter+position+rate), remote commands
+  (media keys/AirPods/Control Center: play/pause, ±15/30s, chapters, scrub), Dock menu,
+  menu commands + shortcuts (Space, ←/→, ⌘←/⌘→, ⌘↑/⌘↓ speed). Resume on launch was Phase 3.
+  CI green: 28/28 tests. Next: Phase 5 — series (continue series, next-in-series).
 
 ---
 
@@ -60,12 +60,13 @@ One phase may take several sessions; one session should not span more than one p
       at the right position; progress visible in the ABS web UI (manual via CI artifact)
 
 ## Phase 4 — System integration
-- [ ] Now Playing info incl. cover and chapter
-- [ ] Remote commands: media keys, AirPods, Control Center
-- [ ] Dock menu with playback controls
-- [ ] App menu commands + keyboard shortcuts (see CONCEPT.md §6.7)
-- [ ] Restore last item on launch (paused)
-- [ ] ☐ Test: control playback only via media keys, AirPods and Dock menu
+- [x] Now Playing info incl. cover and chapter (MPNowPlayingInfoCenter, position ticks ~1/s)
+- [x] Remote commands: media keys, AirPods, Control Center (play/pause, skip ±15/30s,
+      next/prev chapter, changePlaybackPosition)
+- [x] Dock menu with playback controls + current item (applicationDockMenu)
+- [x] App menu commands + keyboard shortcuts (Space, ←/→ skip, ⌘←/⌘→ chapter, ⌘↑/⌘↓ speed)
+- [x] Restore last item on launch (paused) — done in Phase 3
+- [ ] ☐ Test: control playback only via media keys, AirPods and Dock menu (manual via CI artifact)
 
 ## Phase 5 — Series
 - [ ] "Continue series" shelf on Home
