@@ -141,7 +141,10 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
 - Podcasts are library items with `mediaType: "podcast"`. `GET /api/items/:id` for a podcast
   embeds `media.episodes` directly (no separate episodes endpoint needed on 2.38.0).
 - Episode shape: `{ "id", "title", "subtitle", "description" (HTML show notes), "duration",
-  "publishedAt", "audioFile": { "id", "duration", "mimeType" } }`.
+  "publishedAt", "audioFile": { "duration", "mimeType", "ino", ... } }`.
+  **Surprise (verified 2026-12-12):** `publishedAt` is epoch **millis as a number**, not an ISO
+  string, and `audioFile` has **no `id`** key — strict String decoding throws and kills the whole
+  `episodes` array. Decode `publishedAt` as String-or-number.
 - Show notes `description` is HTML — sanitize before rendering (strip script/style,
   on* handlers, javascript: URLs).
 

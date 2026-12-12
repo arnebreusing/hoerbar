@@ -439,7 +439,14 @@ public struct ABSEpisode: Codable, Sendable, Identifiable, Equatable {
         subtitle = try c.decodeIfPresent(String.self, forKey: .subtitle)
         description = try c.decodeIfPresent(String.self, forKey: .description)
         duration = try c.decodeIfPresent(Double.self, forKey: .duration)
-        publishedAt = try c.decodeIfPresent(String.self, forKey: .publishedAt)
+        // ABS sends publishedAt as epoch millis (number), not an ISO string.
+        if let s = try? c.decode(String.self, forKey: .publishedAt) {
+            publishedAt = s
+        } else if let n = try? c.decode(Double.self, forKey: .publishedAt) {
+            publishedAt = Date(timeIntervalSince1970: n / 1000).formatted(.iso8601)
+        } else {
+            publishedAt = nil
+        }
         audioFile = try c.decodeIfPresent(ABSEpisodeAudioFile.self, forKey: .audioFile)
     }
 
