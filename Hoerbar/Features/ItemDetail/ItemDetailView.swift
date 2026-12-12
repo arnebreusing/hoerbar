@@ -7,6 +7,7 @@ struct ItemDetailView: View {
     let itemId: String
     let auth: AuthManager
     let coverLoader: CoverLoader
+    let engine: PlaybackEngine
 
     @State private var item: ABSItem?
     @State private var error: String?
@@ -32,6 +33,13 @@ struct ItemDetailView: View {
                                 Text("\(Int(duration / 3600))h \(Int(duration.truncatingRemainder(dividingBy: 3600) / 60))m")
                                     .foregroundStyle(.secondary)
                             }
+                            Button {
+                                Task { await engine.play(itemId: item.id, title: item.media?.metadata?.title ?? "—") }
+                            } label: {
+                                Label("Play", systemImage: "play.fill")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .disabled(engine.state == .loading)
                         }
                     }
                     if let chapters = item.media?.chapters, !chapters.isEmpty {

@@ -122,6 +122,11 @@ public final class AuthManager {
         try await client.getItem(id: id)
     }
 
+    /// Playback engine bound to the current client/server.
+    public func makePlaybackEngine() -> PlaybackEngine {
+        PlaybackEngine(client: client, serverURL: currentServerURL)
+    }
+
     // MARK: - Private
 
     private func useClient(_ newClient: any ABSClient, url: URL) async {

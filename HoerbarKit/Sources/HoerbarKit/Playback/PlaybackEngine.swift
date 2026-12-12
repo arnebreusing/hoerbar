@@ -1,6 +1,238 @@
 import Foundation
+import AVFoundation
 
-/// Placeholder for the playback engine. Implemented in Phase 3.
-public actor PlaybackEnginePlaceholder {
-    public init() {}
+/// Single source of truth for playback. Owns the AVQueuePlayer, the multi-file
+/// timeline, chapters, speed and progress sync. Views observe this; nothing else
+/// touches AVPlayer.
+@MainActor
+@Observable
+public final class PlaybackEngine {
+    public enum State: Equatable {
+        case idle
+        case loading
+        case playing
+        case paused
+        case failed(String)
+    }
+
+    public private(set) var state: State = .idle
+    public private(set) var itemId: String?
+    public private(set) var itemTitle: String = ""
+    public private(set) var timeline: Timeline?
+    public private(set) var chapters: [ABSChapter] = []
+    public private(set) var currentTime: Double = 0
+    public private(set) var duration: Double = 0
+    public var playbackSpeed: Double = 1.0 {
+        didSet { applySpeed() }
+    }
+
+    public var isPlaying: Bool { state == .playing }
+    public var currentChapter: ABSChapter? {
+        guard let timeline else { return nil }
+        return timeline.chapter(at: currentTime, chapters: chapters)
+    }
+
+    private let client: any ABSClient
+    private let serverURL: URL
+    private var player: AVQueuePlayer?
+    private var timeObserver: Any?
+    private var syncTask: Task<Void, Never>?
+    private var sessionId: String?
+    private var lastSyncWallTime: Date?
+    private var unsyncedListened: Double = 0
+
+    public init(client: any ABSClient, serverURL: URL) {
+        self.client = client
+        self.serverURL = serverURL
+    }
+
+    // MARK: - Transport
+
+    /// Start (or resume) playback of an item via a direct-play session.
+    public func play(itemId: String, title: String, startAt: Double = 0) async {
+        state = .loading
+        do {
+            let session = try await client.startPlaybackDirect(itemId: itemId)
+            let tracks = session.audioTracks.enumerated().map { i, t in
+                Timeline.Track(
+                    index: t.index,
+                    startOffset: t.startOffset,
+                    duration: t.duration,
+                    contentURL: serverURL.appendingPathComponent(t.contentUrl)
+                )
+            }.sorted { $0.startOffset < $1.startOffset }
+            guard !tracks.isEmpty else {
+                state = .failed("No audio tracks in session.")
+                return
+            }
+            self.timeline = Timeline(tracks: tracks)
+            self.chapters = session.chapters ?? []
+            self.itemId = itemId
+            self.itemTitle = title
+            self.sessionId = session.id
+            self.duration = session.duration ?? timeline?.totalDuration ?? 0
+
+            let queue = AVQueuePlayer()
+            self.player = queue
+            observeTime()
+            loadTracks(from: 0)
+            seek(toGlobal: startAt)
+            queue.play()
+            applySpeed()
+            state = .playing
+            startSyncLoop()
+        } catch {
+            state = .failed(error.localizedDescription)
+        }
+    }
+
+    public func pause() {
+        player?.pause()
+        if state == .playing { state = .paused }
+        syncNow()
+    }
+
+    public func resume() {
+        player?.play()
+        if state == .paused { state = .playing }
+        lastSyncWallTime = Date()
+    }
+
+    public func togglePlayPause() {
+        switch state {
+        case .playing: pause()
+        case .paused: resume()
+        default: break
+        }
+    }
+
+    public func stop() async {
+        syncTask?.cancel()
+        syncTask = nil
+        if let sessionId {
+            try? await client.closeSession(
+                sessionId: sessionId,
+                currentTime: currentTime,
+                timeListened: unsyncedListened
+            )
+        }
+        player?.pause()
+        if let obs = timeObserver { player?.removeTimeObserver(obs) }
+        timeObserver = nil
+        player = nil
+        state = .idle
+        sessionId = nil
+        unsyncedListened = 0
+    }
+
+    /// Seek to a global book time, across file boundaries if needed.
+    public func seek(toGlobal time: Double) {
+        guard let timeline, let player else { return }
+        let clamped = min(max(time, 0), timeline.totalDuration)
+        let (trackIndex, local) = timeline.locate(globalTime: clamped)
+        let wasPlaying = isPlaying
+        player.pause()
+        player.removeAllItems()
+        loadTracks(from: trackIndex)
+        let item = player.currentItem
+        let cmTime = CMTime(seconds: local, preferredTimescale: 600)
+        item?.seek(to: cmTime, toleranceBefore: .zero, toleranceAfter: .zero)
+        currentTime = clamped
+        if wasPlaying { player.play() }
+        syncNow()
+    }
+
+    public func skip(by seconds: Double) {
+        seek(toGlobal: currentTime + seconds)
+    }
+
+    public func jumpToChapter(_ chapter: ABSChapter) {
+        seek(toGlobal: chapter.start)
+    }
+
+    public func nextChapter() {
+        guard let current = currentChapter,
+              let idx = chapters.firstIndex(where: { $0.id == current.id }),
+              idx + 1 < chapters.count else { return }
+        jumpToChapter(chapters[idx + 1])
+    }
+
+    public func previousChapter() {
+        guard let current = currentChapter,
+              let idx = chapters.firstIndex(where: { $0.id == current.id }),
+              idx > 0 else { return }
+        jumpToChapter(chapters[idx - 1])
+    }
+
+    // MARK: - Private
+
+    private func loadTracks(from index: Int) {
+        guard let timeline, let player else { return }
+        let items = timeline.tracks[index...].map { track -> AVPlayerItem in
+            let item = AVPlayerItem(url: track.contentURL)
+            item.audioTimePitchAlgorithm = .timeDomain
+            return item
+        }
+        for item in items { player.insert(item, after: nil) }
+    }
+
+    private func observeTime() {
+        guard let player else { return }
+        timeObserver = player.addPeriodicTimeObserver(
+            forInterval: CMTime(seconds: 0.25, preferredTimescale: 600),
+            queue: .main
+        ) { [weak self] time in
+            Task { @MainActor in self?.updateCurrentTime(time) }
+        }
+    }
+
+    private func updateCurrentTime(_ cmTime: CMTime) {
+        guard let timeline, let player, let item = player.currentItem else { return }
+        let local = cmTime.seconds
+        guard local.isFinite else { return }
+        let trackIndex = player.items().firstIndex(of: item) ?? 0
+        currentTime = timeline.globalTime(trackIndex: trackIndex, timeInTrack: local)
+    }
+
+    private func applySpeed() {
+        player?.rate = Float(playbackSpeed)
+    }
+
+    // MARK: - Progress sync
+
+    private func startSyncLoop() {
+        syncTask?.cancel()
+        lastSyncWallTime = Date()
+        syncTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(15))
+                await self?.syncNow()
+            }
+        }
+    }
+
+    private func syncNow() {
+        guard let sessionId, let timeline else { return }
+        let now = Date()
+        if isPlaying, let last = lastSyncWallTime {
+            unsyncedListened += now.timeIntervalSince(last)
+        }
+        lastSyncWallTime = now
+        let current = currentTime
+        let listened = unsyncedListened
+        let total = duration
+        Task {
+            do {
+                try await client.syncSession(
+                    sessionId: sessionId,
+                    currentTime: current,
+                    timeListened: listened,
+                    duration: total
+                )
+                await MainActor.run { self.unsyncedListened = 0 }
+            } catch {
+                // keep unsyncedListened for the next retry
+            }
+        }
+    }
 }

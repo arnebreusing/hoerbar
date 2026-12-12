@@ -10,6 +10,9 @@ public protocol ABSClient: Sendable {
     func getLibraryItems(libraryId: String, limit: Int) async throws -> ABSLibraryItemsPage
     func getItem(id: String) async throws -> ABSItem
     func startPlayback(itemId: String) async throws -> ABSPlaybackSession
+    func startPlaybackDirect(itemId: String) async throws -> ABSPlaybackSession
+    func syncSession(sessionId: String, currentTime: Double, timeListened: Double, duration: Double) async throws
+    func closeSession(sessionId: String, currentTime: Double, timeListened: Double) async throws
     func refreshTokens() async throws -> TokenPair
     func setTokens(access: String, refresh: String?) async
     func setTokenRotationHandler(_ handler: (@Sendable (String, String?) async -> Void)?) async
@@ -369,6 +372,13 @@ public struct ABSChapter: Codable, Sendable, Identifiable {
 
     enum CodingKeys: String, CodingKey {
         case id, title, start, end
+    }
+
+    public init(id: String, title: String, start: Double, end: Double) {
+        self.id = id
+        self.title = title
+        self.start = start
+        self.end = end
     }
 
     public init(from decoder: Decoder) throws {

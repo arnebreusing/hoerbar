@@ -187,6 +187,42 @@ public actor ABSClientImpl: ABSClient {
         }
     }
 
+    /// Start a playback session with direct play (per-file tracks), preferred over HLS.
+    /// Verified: `forceDirectPlay` is a POST body parameter, not a query param.
+    public func startPlaybackDirect(itemId: String) async throws -> ABSPlaybackSession {
+        let (data, http) = try await request(
+            path: "api/items/\(itemId)/play",
+            method: "POST",
+            body: ["forceDirectPlay": true, "mediaPlayer": "hoerbar"]
+        )
+        try checkStatus(http)
+        do {
+            return try JSONDecoder().decode(ABSPlaybackSession.self, from: data)
+        } catch {
+            throw ABSError.decoding(error)
+        }
+    }
+
+    /// Periodic progress sync. Body: `{ currentTime, timeListened, duration }`.
+    public func syncSession(sessionId: String, currentTime: Double, timeListened: Double, duration: Double) async throws {
+        let (_, http) = try await request(
+            path: "api/session/\(sessionId)/sync",
+            method: "POST",
+            body: ["currentTime": currentTime, "timeListened": timeListened, "duration": duration]
+        )
+        try checkStatus(http)
+    }
+
+    /// Close the session, sending the final position as a last sync in the body.
+    public func closeSession(sessionId: String, currentTime: Double, timeListened: Double) async throws {
+        let (_, http) = try await request(
+            path: "api/session/\(sessionId)/close",
+            method: "POST",
+            body: ["currentTime": currentTime, "timeListened": timeListened]
+        )
+        try checkStatus(http)
+    }
+
     /// Exchange the refresh token for a new token pair via `POST /auth/refresh`.
     /// Verified: refresh tokens are only valid on this endpoint (ABS ≥ 2.26, CVE-2026-73085 fixed in 2.36).
     public func refreshTokens() async throws -> TokenPair {

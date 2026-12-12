@@ -6,6 +6,7 @@ struct AppShellView: View {
     let auth: AuthManager
     @State private var libraryManager: LibraryManager
     @State private var coverLoader: CoverLoader
+    @State private var playerEngine: PlaybackEngine
     @State private var selection: SidebarItem? = .home
     @State private var selectedItemId: String?
 
@@ -13,6 +14,7 @@ struct AppShellView: View {
         self.auth = auth
         _libraryManager = State(initialValue: auth.makeLibraryManager())
         _coverLoader = State(initialValue: auth.makeCoverLoader())
+        _playerEngine = State(initialValue: auth.makePlaybackEngine())
     }
 
     enum SidebarItem: Hashable, Identifiable {
@@ -32,6 +34,7 @@ struct AppShellView: View {
     }
 
     var body: some View {
+        VStack(spacing: 0) {
         NavigationSplitView {
             List(selection: $selection) {
                 Section("Home") {
@@ -72,11 +75,16 @@ struct AppShellView: View {
             }
         } detail: {
             if let selectedItemId {
-                ItemDetailView(itemId: selectedItemId, auth: auth, coverLoader: coverLoader)
+                ItemDetailView(itemId: selectedItemId, auth: auth, coverLoader: coverLoader, engine: playerEngine)
             } else {
                 Text("Select an item")
                     .foregroundStyle(.secondary)
             }
+        }
+        if playerEngine.itemId != nil {
+            Divider()
+            PlayerBarView(engine: playerEngine, coverLoader: coverLoader, serverURL: auth.serverURL)
+        }
         }
     }
 }
