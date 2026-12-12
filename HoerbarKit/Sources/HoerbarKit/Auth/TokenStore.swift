@@ -79,7 +79,7 @@ public actor KeychainTokenStore: TokenStore {
         }
     }
 
-    private struct CredentialPayload: Codable {
+    private struct CredentialPayload: Codable, Sendable {
         let serverURL: String
         let accessToken: String
         let refreshToken: String?
