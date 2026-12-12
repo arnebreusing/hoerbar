@@ -141,6 +141,21 @@ struct APIProbe {
             await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/libraries/\(firstLib.id)/search?q=aesop&limit=5")
         }
 
+        // Print top-level keys of the search response.
+        do {
+            var req = URLRequest(url: serverURL.appendingPathComponent("api/libraries/\(firstLib.id)/search").appending(queryItems: [URLQueryItem(name: "q", value: "aesop"), URLQueryItem(name: "limit", value: "5")]))
+            if let token = await client.accessTokenSnapshot() {
+                req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            }
+            let (data, _) = try await URLSession.shared.data(for: req)
+            if let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                for (k, v) in obj.sorted(by: { $0.key < $1.key }) {
+                    let count = (v as? [Any])?.count ?? -1
+                    print("  key=\(k) arrayCount=\(count)")
+                }
+            }
+        } catch { print("key dump FAILED: \(error)") }
+
         print("\n== GET /api/search?q=aesop (global) ==")
         await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/search?q=aesop")
 
