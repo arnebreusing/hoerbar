@@ -16,7 +16,7 @@ public struct StoredCredentials: Sendable, Equatable {
 
 /// Keychain-backed `TokenStore`. Stores one credential set under a fixed service name.
 public actor KeychainTokenStore: TokenStore {
-    private static let service = "com.arnebreusing.hoerbar.tokens"
+    private nonisolated static let service = "com.arnebreusing.hoerbar.tokens"
 
     public init() {}
 
