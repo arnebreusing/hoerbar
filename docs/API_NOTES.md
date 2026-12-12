@@ -72,12 +72,25 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
 - Each result: `{ "id": "...", "mediaType": "book", "media": { "metadata": { "title": "...",
   "authorName": "...", ... } } }`
 
+### `GET /api/libraries/:id/search?q=...&limit=N`
+- Bearer auth. HTTP 200. Top-level keys (verified 2.38.0): `book`, `series`, `authors`,
+  `podcast`, `tags`, `genres`, `narrators` — each an array.
+- Note: `authors` is PLURAL. Search-result entries may lack plain `id` (use `libraryItemId`);
+  series entries too. Decode leniently.
+- Verified: q=aesop → 5 books, 1 series, 1 author.
+
+### `GET /api/libraries/:id/series?limit=N` / `.../authors?limit=N`
+- Bearer auth. Paged: `{ "results": [...], "total": N }`. Series/author have `id` + `name` here.
+
 ### `GET /api/items/:id`
 - Bearer auth. HTTP 200. Returns the item directly (NOT wrapped).
 - `?expanded=1` returns 404 on 2.38.0 — do NOT use it.
 - Item shape: `{ "id": "...", "media": { "id": "...", "metadata": {...}, "coverPath": "...",
   "audioFiles": [...], "chapters": [...], "duration": 2770.0, "numTracks": 26 } }`
 - Note: media uses `audioFiles` (not `audioTracks`) for the item endpoint.
+
+### `GET /api/items/:id/cover?width=N`
+- Bearer auth. HTTP 200, `Content-Type: image/webp`. Width bucket supported (80/300/600…).
 
 ## Playback sessions
 

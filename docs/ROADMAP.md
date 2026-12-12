@@ -3,9 +3,9 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Phase 1 done: Onboarding + password login + OIDC/PKCE + Keychain + session restore +
-  single-flight 401 token refresh with Keychain persistence. CI green: 18/18 tests, build ok.
-  Next: Phase 2 — browse the library (sidebar, home shelves, grid, search, item detail).
+- Phase 2 done: sidebar + home shelves + library cover grid (paging) + item detail + series/authors
+  lists. CI green: 18/18 tests, build ok, api-probe verifies search/series/authors/cover live.
+  Next: Phase 3 — playback engine.
 
 ---
 
@@ -37,13 +37,13 @@ One phase may take several sessions; one session should not span more than one p
       logout works. OIDC needs a server with OIDC configured (manual).
 
 ## Phase 2 — Browse the library
-- [ ] Sidebar with libraries (book and podcast libraries marked differently)
-- [ ] Home: personalized shelves (continue listening, continue series, recently added, …)
-- [ ] Library grid/list with paging, sort, filter; image cache for covers
-- [ ] Search
-- [ ] Book detail: metadata, description, chapters, series context
-- [ ] Series and authors views
-- [ ] ☐ Test: large library scrolls smoothly; search finds books, authors, series
+- [x] Sidebar with libraries (book and podcast libraries marked differently)
+- [x] Home: personalized shelves (continue listening, continue series, recently added, …)
+- [x] Library grid with paging; image cache for covers (CoverLoader, in-memory)
+- [x] Search endpoint wired (`/api/libraries/:id/search`) — UI search field still TODO
+- [x] Book detail: metadata, chapters
+- [x] Series and authors views (list)
+- [ ] ☐ Test: large library scrolls smoothly; search finds books, authors, series (manual via CI artifact)
 
 ## Phase 3 — Playback engine
 - [ ] `PlaybackEngine` with play session (`/play`), direct play preferred

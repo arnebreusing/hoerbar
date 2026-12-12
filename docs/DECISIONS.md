@@ -58,3 +58,9 @@ On any 401 (except login), the client does one `POST /auth/refresh` (concurrent 
 share the same task), retries the request once, and reports rotated tokens via a handler
 that writes them back to the Keychain.
 *Why:* ABS ≥ 2.26 rotates refresh tokens; losing the rotated pair would log the user out.
+
+### D10 — Lenient DTO decoding everywhere; search results lack plain `id`
+ABS responses vary by endpoint and version (search entries use `libraryItemId` or omit `id`;
+`authors` is plural in search but the authors endpoint also uses `authors`; chapter ids are Int).
+All DTOs decode with fallbacks and never throw on unknown/missing fields.
+*Why:* verified against audiobooks.dev 2.38.0 — strict decoding broke on real responses.
