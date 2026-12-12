@@ -23,9 +23,8 @@ struct HomeShelvesView: View {
                                         onSelectItem(item.id)
                                     } label: {
                                         VStack(alignment: .leading, spacing: 4) {
-                                            CoverImage(itemId: item.id, loader: coverLoader, serverURL: serverURL, width: 300)
-                                                .frame(width: 140, height: 210)
-                                                .clipShape(RoundedRectangle(cornerRadius: 6))
+                                            CoverImage(itemId: item.id, loader: coverLoader, serverURL: serverURL, width: 300, mediaType: item.mediaType)
+                                                .frame(width: 140)
                                             Text(item.media?.metadata?.title ?? "—")
                                                 .font(.caption)
                                                 .lineLimit(2)

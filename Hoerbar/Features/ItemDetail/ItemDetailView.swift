@@ -19,9 +19,8 @@ struct ItemDetailView: View {
             if let item {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .top, spacing: 20) {
-                        CoverImage(itemId: item.id, loader: coverLoader, serverURL: auth.serverURL, width: 600)
-                            .frame(width: 220, height: 330)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        CoverImage(itemId: item.id, loader: coverLoader, serverURL: auth.serverURL, width: 600, mediaType: item.mediaType)
+                            .frame(width: 220)
                         VStack(alignment: .leading, spacing: 6) {
                             Text(item.media?.metadata?.title ?? "—")
                                 .font(.title.bold())

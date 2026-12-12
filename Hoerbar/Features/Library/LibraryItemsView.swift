@@ -23,12 +23,16 @@ struct LibraryItemsView: View {
                         ForEach(manager.items) { item in
                             Button { onSelectItem(item.id) } label: {
                                 VStack(alignment: .leading, spacing: 4) {
-                                    CoverImage(itemId: item.id, loader: coverLoader, serverURL: serverURL, width: 300)
-                                        .frame(height: 180)
-                                        .clipShape(RoundedRectangle(cornerRadius: 6))
+                                    CoverImage(itemId: item.id, loader: coverLoader, serverURL: serverURL, width: 300, mediaType: item.mediaType)
                                     Text(item.media?.metadata?.title ?? "—")
                                         .font(.caption)
                                         .lineLimit(2)
+                                    if let author = item.media?.metadata?.authorName {
+                                        Text(author)
+                                            .font(.caption2)
+                                            .foregroundStyle(.secondary)
+                                            .lineLimit(1)
+                                    }
                                 }
                             }
                             .buttonStyle(.plain)
@@ -94,7 +98,7 @@ struct LibraryItemsView: View {
 
     private func resultRow(_ item: ABSItemMinified) -> some View {
         HStack(spacing: 12) {
-            CoverImage(itemId: item.id, loader: coverLoader, serverURL: serverURL, width: 100)
+            CoverImage(itemId: item.id, loader: coverLoader, serverURL: serverURL, width: 100, mediaType: item.mediaType, aspect: 1)
                 .frame(width: 36, height: 36)
                 .clipShape(RoundedRectangle(cornerRadius: 4))
             VStack(alignment: .leading, spacing: 2) {

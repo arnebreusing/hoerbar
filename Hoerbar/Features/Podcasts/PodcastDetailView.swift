@@ -21,9 +21,8 @@ struct PodcastDetailView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 16) {
-                CoverImage(itemId: itemId, loader: coverLoader, serverURL: auth.serverURL, width: 600)
-                    .frame(width: 140, height: 140)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                CoverImage(itemId: itemId, loader: coverLoader, serverURL: auth.serverURL, width: 600, mediaType: "podcast")
+                    .frame(width: 140)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item?.media?.metadata?.title ?? "—").font(.title2.bold())
                     if let author = item?.media?.metadata?.authorName {
@@ -98,7 +97,11 @@ private struct EpisodeRow: View {
             Button {
                 Task { await engine.playEpisode(itemId: itemId, episodeId: episode.id, title: episode.title) }
             } label: {
-                Image(systemName: "play.circle")
+                Image(systemName: "play.fill")
+                    .font(.caption)
+                    .foregroundStyle(.tint)
+                    .frame(width: 26, height: 26)
+                    .overlay(Circle().stroke(.tint, lineWidth: 1.5))
             }
             .buttonStyle(.plain)
             .help("Play episode")
