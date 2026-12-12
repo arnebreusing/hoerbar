@@ -95,6 +95,23 @@ struct APIProbe {
             }
         } catch { print("FAILED: \(error)") }
 
+        if let podcastLib = libraries.first(where: { $0.mediaType == "podcast" }) {
+            print("\n== Podcasts library: \(podcastLib.name) (\(podcastLib.id)) ==")
+            do {
+                let page = try await client.getLibraryItems(libraryId: podcastLib.id, limit: 10)
+                print("  podcasts: total=\(page.total)")
+                for item in page.results.prefix(5) {
+                    print("    - \(item.media?.metadata?.title ?? "?") (\(item.id))")
+                }
+                if let pod = page.results.first {
+                    print("\n== GET /api/items/\(pod.id) (podcast detail) ==")
+                    await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/items/\(pod.id)")
+                    print("\n== GET /api/items/\(pod.id)/episodes?limit=3 ==")
+                    await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/items/\(pod.id)/episodes?limit=3")
+                }
+            } catch { print("FAILED: \(error)") }
+        }
+
         if let itemId = firstItemId {
             print("\n== GET /api/items/\(itemId)?expanded=1 ==")
             do {
