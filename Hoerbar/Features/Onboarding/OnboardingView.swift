@@ -124,7 +124,7 @@ struct OnboardingView: View {
 
 private final class OIDCContextProvider: NSObject, ASWebAuthenticationPresentationContextProviding {
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        NSApp.windows.first ?? ASPresentationAnchor()
+        NSApplication.shared.windows.first ?? ASPresentationAnchor()
     }
 }
 
