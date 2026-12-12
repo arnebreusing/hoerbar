@@ -67,11 +67,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return menu
     }
 
-    @objc private func toggle() { Task { await PlayerAccess.engine?togglePlayPause() } }
-    @objc private func back() { Task { await PlayerAccess.engine?skip(by: -15) } }
-    @objc private func fwd() { Task { await PlayerAccess.engine?skip(by: 30) } }
-    @objc private func prevCh() { Task { await PlayerAccess.engine?previousChapter() } }
-    @objc private func nextCh() { Task { await PlayerAccess.engine?nextChapter() } }
+    @objc private func toggle() { Task { await PlayerAccess.engine?.togglePlayPause() } }
+    @objc private func back() { Task { await PlayerAccess.engine?.skip(by: -15) } }
+    @objc private func fwd() { Task { await PlayerAccess.engine?.skip(by: 30) } }
+    @objc private func prevCh() { Task { await PlayerAccess.engine?.previousChapter() } }
+    @objc private func nextCh() { Task { await PlayerAccess.engine?.nextChapter() } }
 }
 
 struct ContentView: View {
