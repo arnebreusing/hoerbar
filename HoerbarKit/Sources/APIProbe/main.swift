@@ -141,6 +141,9 @@ struct APIProbe {
             await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/libraries/\(firstLib.id)/search?q=aesop&limit=5")
         }
 
+        print("\n== GET /api/search?q=aesop (global) ==")
+        await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/search?q=aesop")
+
         print("\n== GET /api/libraries/\(firstLib.id)/series?limit=5 ==")
         do {
             let page = try await client.getSeries(libraryId: firstLib.id, limit: 5)
@@ -171,7 +174,14 @@ struct APIProbe {
     }
 
     static func rawProbe(serverURL: URL, token: String?, path: String, method: String = "GET", body: [String: Any]? = nil) async {
-        var req = URLRequest(url: serverURL.appendingPathComponent(path))
+        var components = URLComponents(url: serverURL.appendingPathComponent(path), resolvingAgainstBaseURL: false)!
+        if let idx = path.firstIndex(of: "?") {
+            let base = String(path[..<idx])
+            let query = String(path[path.index(after: idx)...])
+            components = URLComponents(url: serverURL.appendingPathComponent(base), resolvingAgainstBaseURL: false)!
+            components.query = query
+        }
+        var req = URLRequest(url: components.url!)
         req.httpMethod = method
         if let token { req.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization") }
         if let body {
