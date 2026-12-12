@@ -136,7 +136,10 @@ struct APIProbe {
             for s in (results.series ?? []).prefix(3) {
                 print("    series: \(s.name)")
             }
-        } catch { print("FAILED: \(error)") }
+        } catch {
+            print("FAILED (typed): \(error)")
+            await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/libraries/\(firstLib.id)/search?q=aesop&limit=5")
+        }
 
         print("\n== GET /api/libraries/\(firstLib.id)/series?limit=5 ==")
         do {
