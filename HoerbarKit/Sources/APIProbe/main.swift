@@ -138,6 +138,9 @@ struct APIProbe {
             }
         } catch {
             print("FAILED (typed): \(error)")
+            if let ns = error as NSError? {
+                print("  debug: \(ns.userInfo)")
+            }
             await rawProbe(serverURL: serverURL, token: await client.accessTokenSnapshot(), path: "api/libraries/\(firstLib.id)/search?q=aesop&limit=5")
         }
 
