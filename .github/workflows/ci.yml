@@ -2,11 +2,58 @@ name: CI
 
 on:
   push:
-    branches: [main, "vibe/**"]
+    branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'LICENSE'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '**.md'
+      - 'LICENSE'
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Detect changes
+    runs-on: ubuntu-latest
+    outputs:
+      api: ${{ steps.detect.outputs.api }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect API changes
+        id: detect
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "api=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            base="${{ github.event.before }}"
+            head="${{ github.sha }}"
+          fi
+          if [ "$base" = "0000000000000000000000000000000000000000" ]; then
+            base="$(git rev-list --max-parents=0 HEAD | tail -1)"
+          fi
+          if git diff --name-only "$base" "$head" | grep -q '^HoerbarKit/Sources/.*/API/'; then
+            echo "api=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "api=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build-and-test:
     name: Build & Test
     runs-on: macos-26
@@ -16,9 +63,6 @@ jobs:
 
       - name: Swift test (HoerbarKit)
         run: swift test --package-path HoerbarKit
-
-      - name: API probe (public demo server)
-        run: swift run --package-path HoerbarKit api-probe
 
       - name: Build app
         run: |
@@ -37,3 +81,15 @@ jobs:
           name: Hoerbar.app (unsigned, ad-hoc signed)
           path: Hoerbar.zip
           retention-days: 7
+
+  api-probe:
+    name: API probe (live server)
+    needs: changes
+    if: needs.changes.outputs.api == 'true'
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: API probe (public demo server)
+        run: swift run --package-path HoerbarKit api-probe

@@ -26,6 +26,16 @@ for self-hosted [Audiobookshelf](https://www.audiobookshelf.org) servers: audiob
 - Always filter build output as above; never dump full xcodebuild logs into the context.
 - If the same build error survives 3 fix attempts, stop and describe the problem instead of looping.
 
+## CI workflow
+- Run `swift test --package-path HoerbarKit` and the `xcodebuild` above **locally first**;
+  push only when a roadmap step is complete and green locally.
+- CI (`.github/workflows/ci.yml`) runs on push to `main` and on pull requests only.
+  Doc-only changes (`docs/**`, `**.md`, `LICENSE`) are ignored via `paths-ignore`.
+  The live `api-probe` runs only on `workflow_dispatch` or when files under
+  `HoerbarKit/Sources/**/API/**` change (detected in the `changes` job).
+- Wait for CI with `gh run watch --exit-status` (add `--repo arnebreusing/hoerbar` when needed).
+- On failure read only the tail: `gh run view <run-id> --log-failed | tail -60`.
+
 ## Rules
 - Language: all code, comments, commit messages, README and docs in **English**.
   UI strings are localized (English source, German translation) via `Localizable.xcstrings`.
