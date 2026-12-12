@@ -112,7 +112,7 @@ struct AuthManagerTests {
 
 #if os(macOS)
 struct KeychainTokenStoreTests {
-    @Test func saveLoadDeleteRoundtrip() throws {
+    @Test func saveLoadDeleteRoundtrip() async throws {
         let store = KeychainTokenStore()
         try? store.delete()
         let url = URL(string: "https://test.example.com")!
