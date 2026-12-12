@@ -53,6 +53,8 @@ One phase may take several sessions; one session should not span more than one p
 - [x] Skip back/forward (15s/30s), scrubber with global time
 - [x] Variable speed (pitch-corrected `.timeDomain`, presets 0.5–3.0×)
 - [x] Progress sync (15s interval, pause, seek, close), session close, unsynced time kept on failure
+- [x] Resume last played on launch: local position vs server progress (`/api/me/progress/:id`),
+      newer wins; loaded paused. Position persisted to UserDefaults on every sync.
 - [x] Player bar + expanded player view
 - [ ] ☐ Test: play a multi-file book, seek across files, change speed, quit and relaunch → resumes
       at the right position; progress visible in the ABS web UI (manual via CI artifact)

@@ -122,7 +122,13 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
   `timeListened`) which the server applies as a final sync before closing.
 
 ## Progress
-_tbd_
+
+### `GET /api/me/progress/:itemId`
+- Bearer auth. HTTP 200 with progress object or 404 if none.
+- Shape: `{ "id": "...", "libraryItemId": "...", "duration": 2770.0, "progress": 0.42,
+  "currentTime": 1160.0, "isFinished": false, "lastUpdate": 1797062918281 }`
+- `lastUpdate` is epoch **millis**. Used for resume: server progress wins unless the local
+  saved position is newer.
 
 ## Podcasts
 _tbd_
