@@ -36,4 +36,4 @@ jobs:
         with:
           name: Hoerbar.app (unsigned, ad-hoc signed)
           path: Hoerbar.zip
-          retention-days: 30
+          retention-days: 7
