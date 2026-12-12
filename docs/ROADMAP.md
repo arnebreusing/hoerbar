@@ -22,6 +22,9 @@ _Update this section at the end of every session (max ~10 lines)._
 - Bugfix 2026-12-12 (debug session 3): search results decoded wrong — ABS wraps entries as
   { libraryItem } / { series, books } with flat media; fixed + unit-tested. Note: audiobooks.dev
   rate-limits (HTTP 403) after bursts of API probes — checkServer test fails while limited.
+- Anti-Crowdsec 2026-12-12: podcast detail now loads all episode progress via one `/api/me`
+  (mediaProgress[].episodeId) instead of one request per episode; CoverLoader caps parallel
+  cover downloads at 4. Keeps request bursts low so the demo server's Crowdsec doesn't block.
   Next: finish Phase 6 (subscribe/check-new/download) or Phase 7 (silence trimming).
 
 ---
