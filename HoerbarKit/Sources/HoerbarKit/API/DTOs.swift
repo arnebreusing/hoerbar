@@ -277,6 +277,13 @@ public struct ABSItemMinified: Codable, Sendable, Identifiable {
         mediaType = try c.decodeIfPresent(String.self, forKey: .mediaType)
         media = try c.decodeIfPresent(ABSMediaMinified.self, forKey: .media)
     }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encodeIfPresent(mediaType, forKey: .mediaType)
+        try c.encodeIfPresent(media, forKey: .media)
+    }
 }
 
 /// Minified media metadata (title, author).
@@ -310,6 +317,13 @@ public struct ABSItem: Codable, Sendable, Identifiable {
         id = try c.decode(String.self, forKey: .id)
         mediaType = try c.decodeIfPresent(String.self, forKey: .mediaType)
         media = try c.decodeIfPresent(ABSMediaFull.self, forKey: .media)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(id, forKey: .id)
+        try c.encodeIfPresent(mediaType, forKey: .mediaType)
+        try c.encodeIfPresent(media, forKey: .media)
     }
 }
 
