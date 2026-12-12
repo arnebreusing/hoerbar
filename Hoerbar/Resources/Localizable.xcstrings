@@ -28,6 +28,20 @@
         "state" : "translated",
         "value" : "Your Audiobookshelf client"
       }
+    },
+    "app.logout" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abmelden"
+          }
+        }
+      },
+      "stringUnit" : {
+        "state" : "translated",
+        "value" : "Log out"
+      }
     }
   },
   "version" : "1.0"

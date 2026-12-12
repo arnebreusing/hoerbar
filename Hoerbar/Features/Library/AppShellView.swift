@@ -56,6 +56,18 @@ struct AppShellView: View {
                     Label("Series", systemImage: "list.bullet").tag(SidebarItem.series)
                     Label("Authors", systemImage: "person").tag(SidebarItem.authors)
                 }
+                Section {
+                    Button(role: .destructive) {
+                        Task {
+                            await playerEngine.stop()
+                            PlayerAccess.engine = nil
+                            await LastPlayedStore().clear()
+                            await auth.logout()
+                        }
+                    } label: {
+                        Label(String(localized: "app.logout"), systemImage: "rectangle.portrait.and.arrow.right")
+                    }
+                }
             }
             .navigationSplitViewColumnWidth(min: 180, ideal: 220)
             .task {
