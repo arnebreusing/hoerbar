@@ -129,11 +129,11 @@ struct APIProbe {
         print("\n== GET /api/libraries/\(firstLib.id)/search?q=aesop ==")
         do {
             let results = try await client.searchLibrary(libraryId: firstLib.id, query: "aesop", limit: 5)
-            print("  books: \(results.book?.count ?? 0), series: \(results.series?.count ?? 0), authors: \(results.author?.count ?? 0)")
-            for b in (results.book ?? []).prefix(3) {
+            print("  books: \(results.book.count ?? 0), series: \(results.series.count ?? 0), authors: \(results.author.count ?? 0)")
+            for b in (results.book).prefix(3) {
                 print("    book: \(b.media?.metadata?.title ?? "?")")
             }
-            for s in (results.series ?? []).prefix(3) {
+            for s in (results.series).prefix(3) {
                 print("    series: \(s.name)")
             }
         } catch {

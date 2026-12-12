@@ -27,17 +27,38 @@ public struct TokenPair: Codable, Sendable, Equatable {
 }
 
 /// Search results from `GET /api/libraries/:id/search?q=...` — grouped by entity type.
+/// Decoding is lenient per group: unknown/missing groups become empty arrays.
 public struct ABSSearchResults: Codable, Sendable {
-    public let book: [ABSItemMinified]?
-    public let series: [ABSSeries]?
-    public let author: [ABSAuthor]?
-    public let podcast: [ABSItemMinified]?
+    public let book: [ABSItemMinified]
+    public let series: [ABSSeries]
+    public let author: [ABSAuthor]
+    public let podcast: [ABSItemMinified]
 
-    public init(book: [ABSItemMinified]? = nil, series: [ABSSeries]? = nil, author: [ABSAuthor]? = nil, podcast: [ABSItemMinified]? = nil) {
+    public init(book: [ABSItemMinified] = [], series: [ABSSeries] = [], author: [ABSAuthor] = [], podcast: [ABSItemMinified] = []) {
         self.book = book
         self.series = series
         self.author = author
         self.podcast = podcast
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case book, series, author, podcast
+    }
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        book = (try? c.decode([ABSItemMinified].self, forKey: .book)) ?? []
+        series = (try? c.decode([ABSSeries].self, forKey: .series)) ?? []
+        author = (try? c.decode([ABSAuthor].self, forKey: .author)) ?? []
+        podcast = (try? c.decode([ABSItemMinified].self, forKey: .podcast)) ?? []
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(book, forKey: .book)
+        try c.encode(series, forKey: .series)
+        try c.encode(author, forKey: .author)
+        try c.encode(podcast, forKey: .podcast)
     }
 }
 
