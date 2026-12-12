@@ -39,3 +39,9 @@ Files are added by creating them in `Hoerbar/`; the `pbxproj` is committed and e
 when Xcode is unavailable. Package product dependency lives in the Frameworks build phase
 only — not as a child of the Products group (causes `unrecognized selector` in xcodebuild).
 *Why:* AGENTS.md rule; the Products-group pitfall was verified via CI failure logs.
+
+### D7 — Maintainer tests via CI artifacts, no local Xcode
+The maintainer's environment has no Xcode. App testing happens by downloading the
+ad-hoc-signed `Hoerbar.zip` artifact from GitHub Actions runs (retention 7 days).
+Local `xcodebuild`/Xcode steps in the ROADMAP are therefore verified by CI only.
+*Why:* recorded so future sessions don't assume a local Mac build is possible here.

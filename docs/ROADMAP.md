@@ -6,6 +6,7 @@ _Update this section at the end of every session (max ~10 lines)._
 - Phase 0 done: CI green (swift test 6/6, xcodebuild, api-probe live against audiobooks.dev 2.38.0).
   Verified: /status, /login, /api/me, /api/libraries, personalized shelves, library items,
   /api/items/:id, /play (HLS default + direct play via POST body). All in docs/API_NOTES.md.
+  Maintainer has no local Xcode — app testing via CI artifacts (see DECISIONS.md D7).
   Next: Phase 1 — Onboarding UI + password login with Keychain + token refresh.
 
 ---
@@ -23,7 +24,7 @@ One phase may take several sessions; one session should not span more than one p
       and calls the endpoints from CONCEPT.md §5 against the real server
 - [x] Record server version, verified endpoints, request/response shapes and surprises in
       `docs/API_NOTES.md` (verified against audiobooks.dev 2.38.0 via CI api-probe)
-- [ ] ☐ Test: app launches with an empty window; `swift test` passes (CI green, manual test on Mac pending)
+- [ ] ☐ Test: app launches with an empty window; `swift test` passes (CI green; manual launch test via downloaded artifact pending — no local Xcode, see DECISIONS.md D7)
 
 ## Phase 1 — Connect & log in
 - [ ] Onboarding: enter server URL, normalize it, check `/status`, show server version and
