@@ -15,6 +15,10 @@ _Update this section at the end of every session (max ~10 lines)._
 - Bugfixes 2026-12-12 (debug session): restored session no longer auto-plays (rate only applied
   while playing); detail views reload on item change (.task(id:)); logout moved to a toolbar
   icon; library search field added. Keychain prompt per build = ad-hoc signing, see DECISIONS D13.
+- Bugfixes 2026-12-12 (debug session 2): podcast episodes/show notes failed to load because
+  `publishedAt` arrives as epoch-millis number, not string (fixed + unit-tested, API_NOTES);
+  login fields submit on Enter; podcast detail chosen by item mediaType, not sidebar selection;
+  CoverLoader uses a dedicated URLSession (10 connections/host).
   Next: finish Phase 6 (subscribe/check-new/download) or Phase 7 (silence trimming).
 
 ---
