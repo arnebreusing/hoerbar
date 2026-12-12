@@ -55,7 +55,10 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
 ## Libraries & items
 
 ### `GET /api/me`
-- Bearer auth. Returns the full user object (same shape as login user).
+- Bearer auth. Returns the full user object (same shape as login user), **including
+  `mediaProgress`: an array of all progress entries** — podcast entries carry `episodeId`.
+  Use this for episode progress lists: one request instead of one per episode
+  (request bursts trip Crowdsec/rate limits on some servers).
 
 ### `GET /api/libraries`
 - Bearer auth. Response: `{ "libraries": [{ "id": "...", "name": "Audiobooks", "mediaType": "book" }, ...] }`

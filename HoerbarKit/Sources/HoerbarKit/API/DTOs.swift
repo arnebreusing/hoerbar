@@ -30,6 +30,7 @@ public protocol ABSClient: Sendable {
 public struct ABSMediaProgress: Codable, Sendable, Equatable {
     public let id: String?
     public let libraryItemId: String?
+    public let episodeId: String?
     public let duration: Double
     public let progress: Double
     public let currentTime: Double
@@ -37,13 +38,14 @@ public struct ABSMediaProgress: Codable, Sendable, Equatable {
     public let lastUpdate: Int64?
 
     enum CodingKeys: String, CodingKey {
-        case id, libraryItemId, duration, progress, currentTime, isFinished, lastUpdate
+        case id, libraryItemId, episodeId, duration, progress, currentTime, isFinished, lastUpdate
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         id = try c.decodeIfPresent(String.self, forKey: .id)
         libraryItemId = try c.decodeIfPresent(String.self, forKey: .libraryItemId)
+        episodeId = try c.decodeIfPresent(String.self, forKey: .episodeId)
         duration = try c.decodeIfPresent(Double.self, forKey: .duration) ?? 0
         progress = try c.decodeIfPresent(Double.self, forKey: .progress) ?? 0
         currentTime = try c.decodeIfPresent(Double.self, forKey: .currentTime) ?? 0
@@ -51,9 +53,10 @@ public struct ABSMediaProgress: Codable, Sendable, Equatable {
         lastUpdate = try c.decodeIfPresent(Int64.self, forKey: .lastUpdate)
     }
 
-    public init(id: String?, libraryItemId: String?, duration: Double, progress: Double, currentTime: Double, isFinished: Bool, lastUpdate: Int64?) {
+    public init(id: String?, libraryItemId: String?, episodeId: String? = nil, duration: Double, progress: Double, currentTime: Double, isFinished: Bool, lastUpdate: Int64?) {
         self.id = id
         self.libraryItemId = libraryItemId
+        self.episodeId = episodeId
         self.duration = duration
         self.progress = progress
         self.currentTime = currentTime
@@ -231,18 +234,22 @@ public struct ABSUser: Codable, Sendable, Equatable {
     public let type: String
     public let accessToken: String?
     public let refreshToken: String?
+    /// All media progress entries (books and podcast episodes) — one `/api/me` call
+    /// instead of one request per episode.
+    public let mediaProgress: [ABSMediaProgress]?
 
     enum CodingKeys: String, CodingKey {
-        case id, username, email, type, accessToken, refreshToken
+        case id, username, email, type, accessToken, refreshToken, mediaProgress
     }
 
-    public init(id: String, username: String, email: String?, type: String, accessToken: String?, refreshToken: String?) {
+    public init(id: String, username: String, email: String?, type: String, accessToken: String?, refreshToken: String?, mediaProgress: [ABSMediaProgress]? = nil) {
         self.id = id
         self.username = username
         self.email = email
         self.type = type
         self.accessToken = accessToken
         self.refreshToken = refreshToken
+        self.mediaProgress = mediaProgress
     }
 
     public init(from decoder: Decoder) throws {
@@ -253,6 +260,7 @@ public struct ABSUser: Codable, Sendable, Equatable {
         type = try c.decode(String.self, forKey: .type)
         accessToken = try c.decodeIfPresent(String.self, forKey: .accessToken)
         refreshToken = try c.decodeIfPresent(String.self, forKey: .refreshToken)
+        mediaProgress = try c.decodeIfPresent([ABSMediaProgress].self, forKey: .mediaProgress)
     }
 
     public func encode(to encoder: Encoder) throws {

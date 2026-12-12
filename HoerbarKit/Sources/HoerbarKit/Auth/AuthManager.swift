@@ -122,6 +122,11 @@ public final class AuthManager {
         try await client.getItem(id: id)
     }
 
+    /// Current user incl. all media progress (one request instead of one per episode).
+    public func getMe() async throws -> ABSUser {
+        try await client.getMe()
+    }
+
     /// Episode progress for a podcast episode (nil on 404).
     public func getEpisodeProgress(itemId: String, episodeId: String) async throws -> ABSMediaProgress? {
         try await client.getEpisodeProgress(itemId: itemId, episodeId: episodeId)

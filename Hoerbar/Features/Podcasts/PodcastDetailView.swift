@@ -12,6 +12,7 @@ struct PodcastDetailView: View {
     @State private var item: ABSItem?
     @State private var showUnplayedOnly = false
     @State private var notesEpisode: ABSEpisode?
+    @State private var progressByEpisode: [String: ABSMediaProgress] = [:]
 
     private var episodes: [ABSEpisode] {
         item?.media?.episodes ?? []
@@ -37,7 +38,7 @@ struct PodcastDetailView: View {
 
             List {
                 ForEach(episodes) { ep in
-                    EpisodeRow(itemId: itemId, episode: ep, engine: engine, auth: auth) { notesEpisode = ep }
+                    EpisodeRow(itemId: itemId, episode: ep, engine: engine, progress: progressByEpisode[ep.id]) { notesEpisode = ep }
                 }
             }
         }
@@ -48,7 +49,15 @@ struct PodcastDetailView: View {
         .task(id: itemId) {
             item = nil
             notesEpisode = nil
+            progressByEpisode = [:]
             item = try? await auth.getItem(id: itemId)
+            // One request for all episode progress instead of one per episode row
+            // (request bursts get the demo server's Crowdsec to block the client).
+            if let me = try? await auth.getMe() {
+                progressByEpisode = Dictionary(uniqueKeysWithValues: (me.mediaProgress ?? []).compactMap { p in
+                    p.episodeId.map { ($0, p) }
+                })
+            }
         }
     }
 }
@@ -57,10 +66,8 @@ private struct EpisodeRow: View {
     let itemId: String
     let episode: ABSEpisode
     let engine: PlaybackEngine
-    let auth: AuthManager
+    let progress: ABSMediaProgress?
     let onShowNotes: () -> Void
-
-    @State private var progress: ABSMediaProgress?
 
     var body: some View {
         HStack(spacing: 12) {
@@ -95,9 +102,6 @@ private struct EpisodeRow: View {
             }
             .buttonStyle(.plain)
             .help("Play episode")
-        }
-        .task(id: episode.id) {
-            progress = try? await auth.getEpisodeProgress(itemId: itemId, episodeId: episode.id)
         }
     }
 }
