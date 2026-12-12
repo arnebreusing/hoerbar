@@ -82,12 +82,15 @@ public final class PlaybackEngine {
         state = .loading
         do {
             let session = try await client.startPlaybackDirect(itemId: itemId, episodeId: episodeId)
-            let tracks = session.audioTracks.enumerated().map { i, t in
+            // AVPlayer cannot send Authorization headers: the access token goes into the URL
+            // as ?token= (verified: file endpoints return 401 without it).
+            let accessToken = await client.accessTokenSnapshot()
+            let tracks = session.audioTracks.map { t in
                 Timeline.Track(
                     index: t.index,
                     startOffset: t.startOffset,
                     duration: t.duration,
-                    contentURL: serverURL.appendingPathComponent(t.contentUrl)
+                    contentURL: StreamURL.authenticated(serverURL: serverURL, contentUrl: t.contentUrl, accessToken: accessToken)
                 )
             }.sorted { $0.startOffset < $1.startOffset }
             guard !tracks.isEmpty else {

@@ -106,6 +106,11 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
   ```
 - `forceDirectPlay` is a **POST body parameter** (Boolean), NOT a query param
   (`?forceDirectPlay=1` → 404).
+- Direct-play `contentUrl` (`/api/items/:id/file/:ino`) **requires auth**: 401 without a token,
+  206 `audio/mpeg` with `?token=<accessToken>` or a Bearer header (verified 2026-12-12).
+  AVPlayer cannot send headers, so clients must put the token into the URL query.
+- Access-token TTL on 2.38.0 is ~1 h (JWT `exp` ≈ `iat` + 3600 s). The demo guest account has a
+  null refreshToken, so on audiobooks.dev the session cannot be refreshed and dies after ~1 h.
 - Session top-level keys (after embedded `libraryItem`): `id`, `userId`, `libraryItemId`,
   `libraryId`, `mediaType`, `duration`, `currentTime`, `playMethod`, `audioTracks`,
   `chapters`, `startedAt`, `updatedAt`, `timeListening`, `deviceInfo`, `displayTitle`,

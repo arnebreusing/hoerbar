@@ -73,3 +73,12 @@ On macOS the SDK only offers `init(boundsSize:requestHandler:)` (`init(image:)` 
 so the artwork is built in a `nonisolated static` helper whose closure captures only `Data`
 and is therefore safe to call on MediaPlayer's queue.
 *Why:* crash repro 2026-12-12, fixed via nonisolated artwork helper.
+
+### D12 — Stream auth via `?token=` query param on direct-play track URLs
+`AVPlayerItem` loads track URLs without HTTP headers, and ABS file endpoints return 401 without
+auth, so the access token is appended as `?token=` when a session's `contentUrl` is resolved
+(`StreamURL.authenticated`, unit-tested). Known limitation: the token is snapshotted at session
+load and on 2.38.0 access tokens live ~1 h, so very long playback without a seek can stall once
+the token expires (the demo guest account cannot refresh at all). A resource-loader delegate
+with live token refresh is the follow-up if this bites in practice.
+*Why:* verified against audiobooks.dev 2.38.0 — file URL returns 401 without token, 206 with `?token=`.
