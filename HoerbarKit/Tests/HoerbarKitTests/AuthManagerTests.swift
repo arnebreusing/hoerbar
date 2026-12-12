@@ -48,6 +48,7 @@ actor MockABSClient: ABSClient {
 
 // MARK: - AuthManager tests
 
+@MainActor
 struct AuthManagerTests {
     private func makeManager(
         client: MockABSClient,

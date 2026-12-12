@@ -131,6 +131,13 @@ public struct ABSLibraryItemsPage: Codable, Sendable {
         case results, total, limit, page
     }
 
+    public init(results: [ABSItemMinified], total: Int, limit: Int, page: Int) {
+        self.results = results
+        self.total = total
+        self.limit = limit
+        self.page = page
+    }
+
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         results = try c.decodeIfPresent([ABSItemMinified].self, forKey: .results) ?? []
