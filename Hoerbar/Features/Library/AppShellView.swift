@@ -7,6 +7,7 @@ struct AppShellView: View {
     @State private var libraryManager: LibraryManager
     @State private var coverLoader: CoverLoader
     @State private var playerEngine: PlaybackEngine
+    private let nowPlaying = NowPlayingBridge()
     @State private var selection: SidebarItem? = .home
     @State private var selectedItemId: String?
 
@@ -15,6 +16,13 @@ struct AppShellView: View {
         _libraryManager = State(initialValue: auth.makeLibraryManager())
         _coverLoader = State(initialValue: auth.makeCoverLoader())
         _playerEngine = State(initialValue: auth.makePlaybackEngine())
+        let engine = auth.makePlaybackEngine()
+        _playerEngine = State(initialValue: engine)
+        nowPlaying.attach(engine: engine, coverLoader: auth.makeCoverLoader(), serverURL: auth.serverURL)
+        engine.nowPlayingBridge = nowPlaying
+        if let delegate = NSApplication.shared.delegate as? AppDelegate {
+            delegate.playerEngine = engine
+        }
     }
 
     enum SidebarItem: Hashable, Identifiable {

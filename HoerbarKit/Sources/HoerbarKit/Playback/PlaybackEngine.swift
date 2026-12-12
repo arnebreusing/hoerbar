@@ -23,8 +23,11 @@ public final class PlaybackEngine {
     public private(set) var currentTime: Double = 0
     public private(set) var duration: Double = 0
     public var playbackSpeed: Double = 1.0 {
-        didSet { applySpeed() }
+        didSet { applySpeed(); notifySystem() }
     }
+
+    /// System-integration bridge (Now Playing / media keys). Set by the app shell.
+    public var nowPlayingBridge: NowPlayingBridge?
 
     public var isPlaying: Bool { state == .playing }
     public var currentChapter: ABSChapter? {
@@ -106,21 +109,28 @@ public final class PlaybackEngine {
             } else {
                 state = .paused
             }
+            notifySystem()
         } catch {
             state = .failed(error.localizedDescription)
         }
+    }
+
+    private func notifySystem() {
+        nowPlayingBridge?.update(engine: self)
     }
 
     public func pause() {
         player?.pause()
         if state == .playing { state = .paused }
         syncNow()
+        notifySystem()
     }
 
     public func resume() {
         player?.play()
         if state == .paused { state = .playing }
         lastSyncWallTime = Date()
+        notifySystem()
     }
 
     public func togglePlayPause() {
@@ -165,6 +175,7 @@ public final class PlaybackEngine {
         currentTime = clamped
         if wasPlaying { player.play() }
         syncNow()
+        notifySystem()
     }
 
     public func skip(by seconds: Double) {
@@ -217,7 +228,14 @@ public final class PlaybackEngine {
         guard local.isFinite else { return }
         let trackIndex = player.items().firstIndex(of: item) ?? 0
         currentTime = timeline.globalTime(trackIndex: trackIndex, timeInTrack: local)
+        // Throttle Now Playing position ticks to ~1/s.
+        if currentTime - lastPositionTick >= 1 {
+            lastPositionTick = currentTime
+            nowPlayingBridge?.tickPosition(engine: self)
+        }
     }
+
+    private var lastPositionTick: Double = 0
 
     private func applySpeed() {
         player?.rate = Float(playbackSpeed)
