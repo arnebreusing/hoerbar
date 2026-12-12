@@ -52,3 +52,9 @@ On launch, the stored access token is verified with `GET /api/me`; on failure th
 credentials are dropped and the user lands on onboarding.
 *Why:* AGENTS.md rule (Keychain only, never UserDefaults/files); `/api/me` is the cheapest
 validity check.
+
+### D9 — Single-flight token refresh on 401, rotated tokens persisted
+On any 401 (except login), the client does one `POST /auth/refresh` (concurrent callers
+share the same task), retries the request once, and reports rotated tokens via a handler
+that writes them back to the Keychain.
+*Why:* ABS ≥ 2.26 rotates refresh tokens; losing the rotated pair would log the user out.

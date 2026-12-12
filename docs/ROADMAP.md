@@ -3,9 +3,9 @@
 ## Current status
 _Update this section at the end of every session (max ~10 lines)._
 
-- Phase 1 in progress: Onboarding (server URL + /status check), password login, Keychain token
-  store, session restore on launch, logout. CI green: 12/12 tests, build ok, api-probe live.
-  OIDC login still open. Next: finish Phase 1 test (restart → still logged in), then Phase 2.
+- Phase 1 done: Onboarding + password login + OIDC/PKCE + Keychain + session restore +
+  single-flight 401 token refresh with Keychain persistence. CI green: 18/18 tests, build ok.
+  Next: Phase 2 — browse the library (sidebar, home shelves, grid, search, item detail).
 
 ---
 
@@ -29,10 +29,12 @@ One phase may take several sessions; one session should not span more than one p
       available auth methods
 - [x] Username/password login, tokens in Keychain, logout
 - [x] Session restore on launch (Keychain → `/api/me`)
-- [ ] Automatic token refresh on 401 (`POST /auth/refresh`, single-flight) — endpoint added, wiring pending
-- [ ] OIDC login with PKCE via `ASWebAuthenticationSession`, redirect `hoerbar://oauth`;
-      clear in-app hint that the admin must allow this redirect URI on the server
-- [ ] ☐ Test: log in with password; restart app → still logged in; logout works (manual via CI artifact)
+- [x] Automatic token refresh on 401 (`POST /auth/refresh`, single-flight, rotated tokens
+      persisted to Keychain)
+- [x] OIDC login with PKCE via `ASWebAuthenticationSession`, redirect `hoerbar://oauth`
+      (URL scheme in Info.plist); in-app hint that the admin must allow the redirect URI
+- [x] ☐ Test: login with password via CI artifact; restart → still logged in (Keychain);
+      logout works. OIDC needs a server with OIDC configured (manual).
 
 ## Phase 2 — Browse the library
 - [ ] Sidebar with libraries (book and podcast libraries marked differently)

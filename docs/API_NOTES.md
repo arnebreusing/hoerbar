@@ -43,6 +43,15 @@ Server version tested: **2.38.0** (audiobooks.dev, verified 2026-12-11 via CI)
 - Send the refresh token as `Authorization: Bearer <refreshToken>`, empty JSON body.
 - Returns a new token pair `{ "accessToken": "...", "refreshToken": "..." }` (rotation).
 
+### OIDC (native apps, PKCE)
+- Authorization: `GET /auth/openid?client_id=Audiobookshelf-App&redirect_uri=hoerbar://oauth
+  &response_type=code&code_challenge=…&code_challenge_method=S256&state=…` in a web session
+  (ASWebAuthenticationSession shares the cookie store).
+- IdP redirects to `hoerbar://oauth?code=…&state=…` — validate scheme, host and state strictly.
+- Exchange: `GET /auth/openid/callback?state=…&code=…&code_verifier=…&x-return-tokens=true`
+  with the same cookie session → returns the `/login`-shaped response (user incl. tokens).
+- Admin must add `hoerbar://oauth` under Settings → Authentication → Allowed Mobile Redirect URIs.
+
 ## Libraries & items
 
 ### `GET /api/me`
