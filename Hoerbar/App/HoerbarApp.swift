@@ -17,23 +17,23 @@ struct HoerbarApp: App {
         .commands {
             CommandMenu("Playback") {
                 Button("Play/Pause") {
-                    Task { await appDelegate.playerEngine?.togglePlayPause() }
+                    Task { await PlayerAccess.engine?.togglePlayPause() }
                 }
                 .keyboardShortcut(.space)
-                Button("Back 15s") { Task { await appDelegate.playerEngine?.skip(by: -15) } }
+                Button("Back 15s") { Task { await PlayerAccess.engine?.skip(by: -15) } }
                     .keyboardShortcut(.leftArrow)
-                Button("Forward 30s") { Task { await appDelegate.playerEngine?.skip(by: 30) } }
+                Button("Forward 30s") { Task { await PlayerAccess.engine?.skip(by: 30) } }
                     .keyboardShortcut(.rightArrow)
-                Button("Previous Chapter") { Task { await appDelegate.playerEngine?.previousChapter() } }
+                Button("Previous Chapter") { Task { await PlayerAccess.engine?.previousChapter() } }
                     .keyboardShortcut(.leftArrow, modifiers: .command)
-                Button("Next Chapter") { Task { await appDelegate.playerEngine?.nextChapter() } }
+                Button("Next Chapter") { Task { await PlayerAccess.engine?.nextChapter() } }
                     .keyboardShortcut(.rightArrow, modifiers: .command)
                 Button("Slower") {
-                    Task { @MainActor in if let e = appDelegate.playerEngine { e.playbackSpeed = max(0.5, e.playbackSpeed - 0.25) } }
+                    Task { @MainActor in if let e = PlayerAccess.engine { e.playbackSpeed = max(0.5, e.playbackSpeed - 0.25) } }
                 }
                 .keyboardShortcut(.downArrow, modifiers: .command)
                 Button("Faster") {
-                    Task { @MainActor in if let e = appDelegate.playerEngine { e.playbackSpeed = min(3.0, e.playbackSpeed + 0.25) } }
+                    Task { @MainActor in if let e = PlayerAccess.engine { e.playbackSpeed = min(3.0, e.playbackSpeed + 0.25) } }
                 }
                 .keyboardShortcut(.upArrow, modifiers: .command)
             }
@@ -42,6 +42,12 @@ struct HoerbarApp: App {
 }
 
 /// Dock menu with playback controls.
+/// MainActor-isolated access to the shared engine for menu/dock handlers.
+@MainActor
+enum PlayerAccess {
+    static var engine: PlaybackEngine?
+}
+
 final class AppDelegate: NSObject, NSApplicationDelegate {
     var playerEngine: PlaybackEngine?
 
@@ -61,11 +67,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return menu
     }
 
-    @objc private func toggle() { Task { await playerEngine?.togglePlayPause() } }
-    @objc private func back() { Task { await playerEngine?.skip(by: -15) } }
-    @objc private func fwd() { Task { await playerEngine?.skip(by: 30) } }
-    @objc private func prevCh() { Task { await playerEngine?.previousChapter() } }
-    @objc private func nextCh() { Task { await playerEngine?.nextChapter() } }
+    @objc private func toggle() { Task { await PlayerAccess.engine?togglePlayPause() } }
+    @objc private func back() { Task { await PlayerAccess.engine?skip(by: -15) } }
+    @objc private func fwd() { Task { await PlayerAccess.engine?skip(by: 30) } }
+    @objc private func prevCh() { Task { await PlayerAccess.engine?previousChapter() } }
+    @objc private func nextCh() { Task { await PlayerAccess.engine?nextChapter() } }
 }
 
 struct ContentView: View {

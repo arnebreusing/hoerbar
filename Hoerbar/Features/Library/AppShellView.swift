@@ -20,9 +20,7 @@ struct AppShellView: View {
         _playerEngine = State(initialValue: engine)
         nowPlaying.attach(engine: engine, coverLoader: auth.makeCoverLoader(), serverURL: auth.serverURL)
         engine.nowPlayingBridge = nowPlaying
-        if let delegate = NSApplication.shared.delegate as? AppDelegate {
-            delegate.playerEngine = engine
-        }
+        Task { @MainActor in PlayerAccess.engine = engine }
     }
 
     enum SidebarItem: Hashable, Identifiable {
