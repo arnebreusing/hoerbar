@@ -33,7 +33,7 @@ struct CoverImage: View {
                     }
             }
         }
-        .task {
+        .task(id: itemId) {
             let url = serverURL.appendingPathComponent("api/items/\(itemId)/cover")
                 .appending(queryItems: [URLQueryItem(name: "width", value: "\(width)")])
             image = await loader.imageData(for: url)

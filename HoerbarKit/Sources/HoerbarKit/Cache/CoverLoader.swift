@@ -11,9 +11,18 @@ public actor CoverLoader {
     private let session: URLSession
     private var inFlight: [URL: Task<Data?, Never>] = [:]
 
-    public init(tokenProvider: @Sendable @escaping () async -> String?, session: URLSession = .shared) {
+    public init(tokenProvider: @Sendable @escaping () async -> String?, session: URLSession? = nil) {
         self.tokenProvider = tokenProvider
-        self.session = session
+        // Dedicated session with more parallel connections so a grid of covers
+        // does not queue behind API calls on URLSession.shared (6 connections/host).
+        if let session {
+            self.session = session
+        } else {
+            let config = URLSessionConfiguration.default
+            config.httpMaximumConnectionsPerHost = 10
+            config.timeoutIntervalForRequest = 20
+            self.session = URLSession(configuration: config)
+        }
     }
 
     public func imageData(for url: URL) async -> Data? {
