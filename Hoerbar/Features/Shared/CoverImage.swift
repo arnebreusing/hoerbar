@@ -14,7 +14,8 @@ struct CoverImage: View {
     var aspect: CGFloat? = nil
 
     private var resolvedAspect: CGFloat {
-        aspect ?? (mediaType == "podcast" ? 1 : 2 / 3)
+        // Default is square (audio covers are mostly 1:1); book detail passes 2/3 explicitly.
+        aspect ?? 1
     }
 
     private var placeholderIcon: String {

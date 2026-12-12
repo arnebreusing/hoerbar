@@ -29,7 +29,6 @@ struct PlayerBarView: View {
                 ),
                 in: 0...max(engine.duration, 1)
             )
-            .frame(width: 200)
             Text(formatTime(engine.duration))
                 .font(.caption.monospacedDigit()).foregroundStyle(.secondary)
             Button { engine.previousChapter() } label: {
@@ -66,7 +65,6 @@ struct PlayerBarView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 8)
-        .background(.bar)
     }
 
     private func formatTime(_ seconds: Double) -> String {

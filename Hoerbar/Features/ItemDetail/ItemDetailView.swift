@@ -13,13 +13,14 @@ struct ItemDetailView: View {
     @State private var error: String?
     @State private var progress: ABSMediaProgress?
     @State private var descriptionText: AttributedString = ""
+    @State private var hoveredChapter: String?
 
     var body: some View {
         ScrollView {
             if let item {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack(alignment: .top, spacing: 20) {
-                        CoverImage(itemId: item.id, loader: coverLoader, serverURL: auth.serverURL, width: 600, mediaType: item.mediaType)
+                        CoverImage(itemId: item.id, loader: coverLoader, serverURL: auth.serverURL, width: 600, mediaType: item.mediaType, aspect: item.mediaType == "book" ? 2 / 3 : 1)
                             .frame(width: 220)
                         VStack(alignment: .leading, spacing: 6) {
                             Text(item.media?.metadata?.title ?? "—")
@@ -65,6 +66,12 @@ struct ItemDetailView: View {
                                 Text(formatTime(ch.start)).foregroundStyle(.secondary)
                             }
                             .font(.caption)
+                            .padding(.vertical, 3)
+                            .padding(.horizontal, 6)
+                            .background(hoveredChapter == ch.id ? Color.secondary.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 5))
+                            .contentShape(Rectangle())
+                            .onHover { hovering in hoveredChapter = hovering ? ch.id : nil }
+                            .onTapGesture { engine.jumpToChapter(ch) }
                         }
                     }
                 }

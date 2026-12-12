@@ -15,7 +15,11 @@ struct PodcastDetailView: View {
     @State private var progressByEpisode: [String: ABSMediaProgress] = [:]
 
     private var episodes: [ABSEpisode] {
-        item?.media?.episodes ?? []
+        let all = item?.media?.episodes ?? []
+        if showUnplayedOnly {
+            return all.filter { !(progressByEpisode[$0.id]?.isFinished ?? false) }
+        }
+        return all
     }
 
     var body: some View {
@@ -68,6 +72,8 @@ private struct EpisodeRow: View {
     let progress: ABSMediaProgress?
     let onShowNotes: () -> Void
 
+    @State private var hovering = false
+
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 2) {
@@ -106,6 +112,11 @@ private struct EpisodeRow: View {
             .buttonStyle(.plain)
             .help("Play episode")
         }
+        .padding(.vertical, 4)
+        .padding(.horizontal, 6)
+        .background(hovering ? Color.secondary.opacity(0.18) : .clear, in: RoundedRectangle(cornerRadius: 6))
+        .contentShape(Rectangle())
+        .onHover { hovering = $0 }
     }
 }
 

@@ -40,7 +40,7 @@ struct AppShellView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        ZStack(alignment: .bottom) {
         NavigationSplitView {
             List(selection: $selection) {
                 Section {
@@ -113,10 +113,13 @@ struct AppShellView: View {
                 .help(String(localized: "app.logout"))
             }
         }
-        if playerEngine.itemId != nil {
-            Divider()
-            PlayerBarView(engine: playerEngine, coverLoader: coverLoader, serverURL: auth.serverURL)
-        }
+            if playerEngine.itemId != nil {
+                PlayerBarView(engine: playerEngine, coverLoader: coverLoader, serverURL: auth.serverURL)
+                    .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 12))
+                    .shadow(color: .black.opacity(0.25), radius: 10, y: 4)
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 12)
+            }
         }
     }
 
